@@ -40,7 +40,7 @@ export const CONTACT = {
     raw: US_NUMBER,
   },
   additionalPhones: [
-    { label: "India", display: INDIA_NUMBER, tel: `tel:${INDIA_NUMBER.replace(/\\s/g, "")}` },
+    { label: "India", display: INDIA_NUMBER, tel: `tel:${INDIA_NUMBER.replace(/\s/g, "")}` },
     { label: "USA", display: "+1 973 841 4949", tel: `tel:${US_NUMBER}` },
     { label: "UK", display: "+44 7441 485056", tel: `tel:${UK_NUMBER}` },
   ],
