@@ -22,21 +22,28 @@ export const NAV = [
   { label: "Vyomira", href: LINKS.vyomira },
 ];
 
-const WA_NUMBER = "918866819132";
-const US_NUMBER = "+14849907692";
+const WA_NUMBER = "916359982596";
+const INDIA_NUMBER = "+91 6359 982 596";
+const US_NUMBER = "+19738414949";
+const UK_NUMBER = "+447441485056";
 
 export const CONTACT = {
   email: "connect@cloudisoft.com",
   whatsapp: {
-    display: "+91 88668 19132",
+    display: INDIA_NUMBER,
     href: `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hi Cloudisoft, I'd like to talk about a project.")}`,
   },
   phone: {
-    display: "+1 (484) 990-7692",
+    display: "+1 973 841 4949",
     tel: `tel:${US_NUMBER}`,
     sms: `sms:${US_NUMBER}`,
     raw: US_NUMBER,
   },
+  additionalPhones: [
+    { label: "India", display: INDIA_NUMBER, tel: `tel:${INDIA_NUMBER.replace(/\\s/g, "")}` },
+    { label: "USA", display: "+1 973 841 4949", tel: `tel:${US_NUMBER}` },
+    { label: "UK", display: "+44 7441 485056", tel: `tel:${UK_NUMBER}` },
+  ],
   offices: [
     {
       id: "ahmedabad",
@@ -143,7 +150,7 @@ export const SERVICE_DETAILS: Record<ServiceId, ServiceDetail> = {
     slug: "website-development",
     title: "Website Development from $200 — Business Websites | Cloudisoft",
     metaDescription:
-      "Fast, mobile-first business websites and landing pages from $200 — design, SEO, booking, payments and hosting. US & India. Get a quote on WhatsApp.",
+      "Fast, mobile-first business websites and landing pages from $200 — design, SEO, booking, payments and hosting. India, UK & USA. Get a quote on WhatsApp.",
     headline: "Websites that load fast, rank and bring in enquiries.",
     intro:
       "We design and build business websites, landing pages and web apps that look sharp on every phone, show up on Google and turn visitors into WhatsApp messages, calls and form enquiries.",
@@ -261,7 +268,7 @@ export const SERVICE_DETAILS: Record<ServiceId, ServiceDetail> = {
     faqs: [
       { q: "Can you make us SOC 2 compliant?", a: "We prepare you for the audit — controls, policies, access reviews, logging, backups and evidence collection. The SOC 2 report itself is issued by an independent CPA firm, which we can coordinate with." },
       { q: "Which cloud providers do you work with?", a: "AWS, Microsoft Azure and Google Cloud, as well as Microsoft 365 and Google Workspace administration." },
-      { q: "Can you manage our IT remotely?", a: "Yes. We can build and run remote IT infrastructure — user accounts, devices, access, backups and monitoring — for teams in the US and India." },
+      { q: "Can you manage our IT remotely?", a: "Yes. We can build and run remote IT infrastructure — user accounts, devices, access, backups and monitoring — for teams in the India, the UK and the USA." },
     ],
   },
 };
@@ -352,7 +359,7 @@ export const TOOLS = [
 export const FAQS = [
   {
     q: "What does Cloudisoft do?",
-    a: "Cloudisoft builds websites, workflow automations, CRM systems, AI voice agents and secure cloud infrastructure for growing businesses in the US and India. We also run three products: CloudiVoice (AI voice agents), ApplyFlux (assisted job applications) and Vyomira (Vedic astrology with an AI guide).",
+    a: "Cloudisoft builds websites, workflow automations, CRM systems, AI voice agents and secure cloud infrastructure for growing businesses in the India, the UK and the USA. We also run three products: CloudiVoice (AI voice agents), ApplyFlux (assisted job applications) and Vyomira (Vedic astrology with an AI guide).",
   },
   {
     q: "How much does a project cost?",
@@ -376,7 +383,7 @@ export const FAQS = [
   },
   {
     q: "How do I contact Cloudisoft?",
-    a: "Message us on WhatsApp at +91 88668 19132, call or text +1 (484) 990-7692, or email connect@cloudisoft.com. Our offices are in Ahmedabad, India and Hillside, New Jersey.",
+    a: "Message us on WhatsApp at +91 6359 982 596, call our India, USA or UK numbers, or email connect@cloudisoft.com. We operate across India, the UK and the USA.",
   },
 ];
 
@@ -417,7 +424,7 @@ Object.assign(PAGES, {
   "/contact": {
     title: "Contact Cloudisoft — WhatsApp, Call, Text or Email",
     description:
-      "Contact Cloudisoft: WhatsApp +91 88668 19132, call or text +1 (484) 990-7692, or email connect@cloudisoft.com. Offices in Ahmedabad, India and Hillside, New Jersey.",
+      "Contact Cloudisoft: WhatsApp +91 6359 982 596, call our India, USA or UK numbers, or email connect@cloudisoft.com. Operating across India, the UK and the USA.",
   },
   "/insights": {
     title: "Insights: Websites, Automation, AI Voice & Security | Cloudisoft",
