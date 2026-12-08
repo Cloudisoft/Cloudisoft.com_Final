@@ -20,7 +20,7 @@ export default function Footer() {
             <span className="gradient-text">Amplify Growth.</span>
           </p>
           <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-mute">
-            Websites, automations, CRM, AI voice agents and secure cloud infrastructure for businesses in the US and India.
+            Websites, automations, CRM, AI voice agents and secure cloud infrastructure for businesses across India, the UK and the USA.
           </p>
           <Social className="mt-6" />
           <div className="mt-5">
@@ -60,6 +60,9 @@ export default function Footer() {
             <li><a href={CONTACT.whatsapp.href} target="_blank" rel="noopener noreferrer" className={link}>WhatsApp {CONTACT.whatsapp.display}</a></li>
             <li><a href={CONTACT.phone.tel} className={link}>Call {CONTACT.phone.display}</a></li>
             <li><a href={CONTACT.phone.sms} className={link}>Text {CONTACT.phone.display}</a></li>
+            {CONTACT.additionalPhones.filter((p) => p.label !== "USA").map((p) => (
+              <li key={p.label}><a href={p.tel} className={link}>{p.label} {p.display}</a></li>
+            ))}
             <li><a href={`mailto:${CONTACT.email}`} className={link}>{CONTACT.email}</a></li>
           </ul>
           <div className="mt-5 space-y-3 text-[13px] text-mute">
@@ -75,7 +78,10 @@ export default function Footer() {
       </div>
 
       <div className="section flex flex-col gap-3 border-t hairline py-6 text-[12.5px] text-mute sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} Cloudisoft LLC. All rights reserved.</p>
+        <div>
+          <p>© {new Date().getFullYear()} Cloudisoft LLC. All rights reserved.</p>
+          <p className="mt-2 max-w-2xl leading-relaxed">Cloudisoft provides technology and software services and operates across India, the United Kingdom and the United States.</p>
+        </div>
         <ul className="flex gap-6">
           <li><Link to="/privacy" className="hover:text-bone">Privacy Policy</Link></li>
           <li><Link to="/terms" className="hover:text-bone">Terms &amp; Conditions</Link></li>
