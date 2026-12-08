@@ -60,7 +60,7 @@ export default function Footer() {
             <li><a href={CONTACT.whatsapp.href} target="_blank" rel="noopener noreferrer" className={link}>WhatsApp {CONTACT.whatsapp.display}</a></li>
             <li><a href={CONTACT.phone.tel} className={link}>Call {CONTACT.phone.display}</a></li>
             <li><a href={CONTACT.phone.sms} className={link}>Text {CONTACT.phone.display}</a></li>
-            {CONTACT.additionalPhones.filter((p) => p.label !== "USA").map((p) => (
+            {CONTACT.additionalPhones.filter((p) => p.label === "UK").map((p) => (
               <li key={p.label}><a href={p.tel} className={link}>{p.label} {p.display}</a></li>
             ))}
             <li><a href={`mailto:${CONTACT.email}`} className={link}>{CONTACT.email}</a></li>
