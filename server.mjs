@@ -1,7 +1,7 @@
-// Production server for www.cloudisoft.com (Railway). Zero dependencies.
+// Production server for cloudisoft.com (Railway). Zero dependencies.
 // Serves the prerendered build in ./dist with security headers, clean URLs,
 // compression, long-lived caching for hashed assets, byte ranges for media,
-// and a permanent redirect from the bare domain to www.
+// and a permanent redirect from www to the bare domain.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,9 +10,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "dist");
 const PORT = Number(process.env.PORT) || 8080;
-const CANONICAL_HOST = process.env.CANONICAL_HOST || "www.cloudisoft.com";
+const CANONICAL_HOST = process.env.CANONICAL_HOST || "cloudisoft.com";
 // Hosts that should 301 to the canonical host (comma separated).
-const REDIRECT_HOSTS = (process.env.REDIRECT_HOSTS || "cloudisoft.com").split(",").map((h) => h.trim()).filter(Boolean);
+const REDIRECT_HOSTS = (process.env.REDIRECT_HOSTS || "www.cloudisoft.com").split(",").map((h) => h.trim()).filter(Boolean);
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -148,7 +148,7 @@ const server = http.createServer((req, res) => {
     return res.end("ok");
   }
 
-  // Bare domain → www (one canonical site for Google)
+  // www → bare domain (one canonical site for Google)
   if (REDIRECT_HOSTS.includes(host)) {
     res.writeHead(301, { Location: `https://${CANONICAL_HOST}${url.pathname}${url.search}`, "Cache-Control": "public, max-age=86400" });
     return res.end();
