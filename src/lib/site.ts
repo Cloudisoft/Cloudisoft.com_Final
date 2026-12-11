@@ -4,7 +4,7 @@ import { LOCATIONS } from "../content/locations";
 // Single source of truth for links, services, pricing, contact details and FAQs.
 // Used by the pages *and* by the structured data, so keep them in sync.
 
-export const SITE_URL = "https://www.cloudisoft.com";
+export const SITE_URL = "https://cloudisoft.com";
 export const COMPANY = "Cloudisoft LLC";
 
 export const LINKS = {
