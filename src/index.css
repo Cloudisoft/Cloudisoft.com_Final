@@ -428,3 +428,132 @@ details[open] .faq-icon { transform: rotate(45deg); }
 [data-parallax] { will-change: transform; }
 .glow { transform: translateZ(0); }
 .anim-paused, .anim-paused * { animation-play-state: paused !important; }
+
+
+/* ------------------------------------------------------------------
+   Temporary Christmas campaign layer — automatically unmounts after
+   5 Jan 2027 (IST). Core Cloudisoft palette and page layouts remain intact.
+------------------------------------------------------------------- */
+.christmas-campaign {
+  position: relative;
+  z-index: 30;
+  margin-top: 68px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 210, 145, .2);
+  color: #fff8ed;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(36, 130, 104, .28), transparent 42%),
+    radial-gradient(ellipse at 92% 100%, rgba(176, 35, 58, .26), transparent 40%),
+    linear-gradient(110deg, #100820 0%, #21102e 52%, #0d1727 100%);
+}
+.christmas-campaign::before,
+.christmas-campaign::after {
+  content: "✦  ·  ✧  ·  ✦  ·  ✧  ·  ✦";
+  position: absolute;
+  pointer-events: none;
+  color: rgba(255, 220, 160, .35);
+  letter-spacing: 1.5rem;
+  white-space: nowrap;
+  animation: christmas-drift 26s linear infinite;
+}
+.christmas-campaign::before { top: 8px; left: 0; font-size: 11px; }
+.christmas-campaign::after { bottom: 8px; right: 0; font-size: 9px; animation-direction: reverse; }
+.christmas-campaign-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 22px 24px 18px;
+}
+.christmas-kicker {
+  display: block;
+  color: #ffdca4;
+  font: 600 10px/1.4 ui-monospace, monospace;
+  letter-spacing: .18em;
+}
+.christmas-campaign-title {
+  margin-top: 5px;
+  font: 600 clamp(20px, 2.8vw, 30px)/1.15 "Bricolage Grotesque", sans-serif;
+  letter-spacing: -.035em;
+}
+.christmas-campaign-subtitle {
+  margin-top: 4px;
+  color: rgba(255,248,237,.68);
+  font-size: 13px;
+}
+.christmas-campaign-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.christmas-live {
+  color: #ffe0ad;
+  font-size: 12px;
+  font-weight: 600;
+}
+.christmas-countdown {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 180px;
+}
+.christmas-countdown-label {
+  color: rgba(255,248,237,.58);
+  font: 10px ui-monospace, monospace;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.christmas-countdown strong {
+  color: #fff5df;
+  font: 600 13px ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.christmas-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255,220,164,.38);
+  border-radius: 999px;
+  padding: 10px 16px;
+  color: #1a1020;
+  background: linear-gradient(100deg, #f7c77f, #ffe8b7);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.christmas-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(247,199,127,.22); }
+.christmas-offer-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 34px);
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(255,255,255,.09);
+  padding: 11px 20px 13px;
+  background: rgba(5, 4, 15, .25);
+  font-size: 12px;
+}
+.christmas-offer-strip span { color: rgba(255,248,237,.76); }
+.christmas-offer-strip b { color: #fff2d8; font-weight: 700; }
+.christmas-offer-strip small { color: rgba(255,248,237,.48); font-size: 10px; }
+@keyframes christmas-drift { to { transform: translateX(-24%); } }
+@media (max-width: 760px) {
+  .christmas-campaign-inner { align-items: flex-start; flex-direction: column; gap: 14px; padding: 18px 20px 14px; }
+  .christmas-campaign-action { justify-content: flex-start; gap: 10px 14px; }
+  .christmas-countdown { min-width: 0; }
+  .christmas-offer-strip { justify-content: flex-start; gap: 9px 18px; padding: 10px 20px 12px; }
+  .christmas-offer-strip small { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-campaign::before, .christmas-campaign::after { animation: none; }
+  .christmas-cta { transition: none; }
+}
