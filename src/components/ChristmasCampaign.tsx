@@ -31,7 +31,7 @@ function Countdown({ target, label }: { target: number; label: string }) {
 
 export default function ChristmasCampaign() {
   const now = useNow();
-  if (!now || now < new Date("2026-12-14T18:30:00.000Z").getTime() || now >= CLAIM_END) return null;
+  if (!now || now < new Date("2026-12-15T04:30:00.000Z").getTime() || now >= CLAIM_END) return null;
 
   const claimLive = now >= CLAIM_START;
   const whatsapp = "https://wa.me/916359982596?text=" + encodeURIComponent("Hi Cloudisoft, I'd like to enquire about the Christmas festive offers.");
