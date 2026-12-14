@@ -30,7 +30,7 @@ function Countdown({ now, target, label }: { now: number; target: number; label:
 
 export default function ChristmasCampaign() {
   const now = useNow();
-  if (!now || now < CAMPAIGN_START || now >= CAMPAIGN_END) return null;
+  useEffect(() => {\n    const active = now >= CAMPAIGN_START && now < CAMPAIGN_END;\n    document.documentElement.classList.toggle("christmas-active", active);\n    return () => document.documentElement.classList.remove("christmas-active");\n  }, [now]);\n  if (!now || now < CAMPAIGN_START || now >= CAMPAIGN_END) return null;
 
   const whatsapp = "https://wa.me/916359982596?text=" + encodeURIComponent("Hi Cloudisoft, I'd like to claim a Christmas 2026 festive offer.");
   return (
