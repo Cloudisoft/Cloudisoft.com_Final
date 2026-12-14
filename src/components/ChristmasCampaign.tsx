@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-const CLAIM_START = new Date("2026-12-19T18:30:00.000Z").getTime(); // 20 Dec, 00:00 IST
-const CLAIM_END = new Date("2027-01-05T18:30:00.000Z").getTime(); // 6 Jan, 00:00 IST
+const CAMPAIGN_START = new Date("2026-12-15T04:30:00.000Z").getTime(); // 15 Dec, 10:00 IST
+const CAMPAIGN_END = new Date("2027-01-05T18:30:00.000Z").getTime(); // 6 Jan, 00:00 IST
 
 function useNow() {
   const [now, setNow] = useState(0);
@@ -14,8 +14,7 @@ function useNow() {
   return now;
 }
 
-function Countdown({ target, label }: { target: number; label: string }) {
-  const now = useNow();
+function Countdown({ now, target, label }: { now: number; target: number; label: string }) {
   const remaining = Math.max(0, target - now);
   const days = Math.floor(remaining / 86400000);
   const hours = Math.floor((remaining % 86400000) / 3600000);
@@ -31,40 +30,31 @@ function Countdown({ target, label }: { target: number; label: string }) {
 
 export default function ChristmasCampaign() {
   const now = useNow();
-  if (!now || now < new Date("2026-12-15T04:30:00.000Z").getTime() || now >= CLAIM_END) return null;
+  if (!now || now < CAMPAIGN_START || now >= CAMPAIGN_END) return null;
 
-  const claimLive = now >= CLAIM_START;
-  const whatsapp = "https://wa.me/916359982596?text=" + encodeURIComponent("Hi Cloudisoft, I'd like to enquire about the Christmas festive offers.");
+  const whatsapp = "https://wa.me/916359982596?text=" + encodeURIComponent("Hi Cloudisoft, I'd like to claim a Christmas 2026 festive offer.");
   return (
     <section className="christmas-campaign" aria-label="Cloudisoft Christmas campaign">
+      <div className="christmas-snow" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
       <div className="christmas-campaign-inner">
         <div className="christmas-campaign-copy">
-          <span className="christmas-kicker">✦ CLOUDISOFT FESTIVE EDITION 2026–27</span>
+          <span className="christmas-kicker">✦ CLOUDISOFT FESTIVE EDITION 2026–27 · OFFERS LIVE NOW</span>
           <p className="christmas-campaign-title">Your Holidays. Our Technology.</p>
-          <p className="christmas-campaign-subtitle">You Celebrate. We Automate.</p>
+          <p className="christmas-campaign-subtitle">You Celebrate. We Automate. Make more room for what matters this holiday season.</p>
         </div>
         <div className="christmas-campaign-action">
-          {claimLive ? (
-            <>
-              <span className="christmas-live">Festive offers are now claimable</span>
-              <Countdown target={CLAIM_END} label="Offer window closes in" />
-            </>
-          ) : (
-            <>
-              <span className="christmas-live">Bookings are open · Offers unlock 20 December</span>
-              <Countdown target={CLAIM_START} label="Offers unlock in" />
-            </>
-          )}
+          <span className="christmas-live">Christmas offers are live · Bookings open</span>
+          <Countdown now={now} target={CAMPAIGN_END} label="Offer ends 5 January ·" />
           <a className="christmas-cta" href={whatsapp} target="_blank" rel="noopener noreferrer">
-            {claimLive ? "Claim an offer" : "Enquire / book"} <span aria-hidden="true">↗</span>
+            Claim your offer <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
-      <div className="christmas-offer-strip" aria-label="Approved Christmas offer prices">
+      <div className="christmas-offer-strip" aria-label="Christmas offer prices">
         <span><b>Websites</b> $69</span>
-        <span><b>E-commerce</b> $350</span>
+        <span><b>E-commerce Websites</b> $350</span>
         <span><b>AI Voice Agents</b> $799</span>
-        <small>Website offer includes 1-year domain + 2 business emails. Hosting separate.</small>
+        <small>Website offer: free domain for 1 year + 2 business emails for 1 year. Hosting charges separate.</small>
       </div>
     </section>
   );
