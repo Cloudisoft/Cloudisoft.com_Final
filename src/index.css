@@ -557,3 +557,68 @@ details[open] .faq-icon { transform: rotate(45deg); }
   .christmas-campaign::before, .christmas-campaign::after { animation: none; }
   .christmas-cta { transition: none; }
 }
+
+
+/* Christmas overlay across the existing homepage — seasonal decoration only. */
+.christmas-active #home {
+  background:
+    radial-gradient(ellipse at 78% 8%, rgba(105, 151, 190, .16), transparent 30%),
+    radial-gradient(ellipse at 8% 22%, rgba(28, 115, 91, .14), transparent 32%);
+}
+.christmas-active #home::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(760px, 100%);
+  pointer-events: none;
+  z-index: -1;
+  opacity: .75;
+  background-image:
+    radial-gradient(2px 2px at 8% 14%, rgba(255,255,255,.9) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 22% 31%, rgba(255,255,255,.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 38% 12%, rgba(255,255,255,.75) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 55% 25%, rgba(255,255,255,.8) 50%, transparent 100%),
+    radial-gradient(2px 2px at 72% 9%, rgba(255,255,255,.9) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 91% 34%, rgba(255,255,255,.8) 50%, transparent 100%);
+  background-size: 280px 220px;
+  animation: christmas-sparkle 7s ease-in-out infinite alternate;
+}
+.christmas-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.christmas-snow i {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 50%;
+  background: rgba(255,255,255,.82);
+  box-shadow: 0 0 9px rgba(220,240,255,.55);
+  animation: christmas-fall var(--t, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+.christmas-snow i:nth-child(1) { --x: 5%; --t: 12s; --delay: -3s; }
+.christmas-snow i:nth-child(2) { --x: 16%; --t: 9s; --delay: -7s; --s: 3px; }
+.christmas-snow i:nth-child(3) { --x: 29%; --t: 14s; --delay: -4s; }
+.christmas-snow i:nth-child(4) { --x: 42%; --t: 10s; --delay: -8s; --s: 3px; }
+.christmas-snow i:nth-child(5) { --x: 56%; --t: 13s; --delay: -2s; }
+.christmas-snow i:nth-child(6) { --x: 67%; --t: 11s; --delay: -6s; --s: 3px; }
+.christmas-snow i:nth-child(7) { --x: 78%; --t: 15s; --delay: -9s; }
+.christmas-snow i:nth-child(8) { --x: 88%; --t: 10s; --delay: -5s; --s: 3px; }
+.christmas-snow i:nth-child(9) { --x: 96%; --t: 13s; --delay: -1s; }
+.christmas-snow i:nth-child(10) { --x: 35%; --t: 16s; --delay: -11s; --s: 5px; }
+@keyframes christmas-fall {
+  to { transform: translate3d(24px, 520px, 0); opacity: .08; }
+}
+@keyframes christmas-sparkle {
+  from { opacity: .35; }
+  to { opacity: .9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-active #home::before,
+  .christmas-snow i { animation: none; }
+}
