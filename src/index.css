@@ -622,3 +622,91 @@ details[open] .faq-icon { transform: rotate(45deg); }
   .christmas-active #home::before,
   .christmas-snow i { animation: none; }
 }
+
+/* Cinematic Christmas motion layer: decorative only, never intercepts interaction. */
+.christmas-motion {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.christmas-sky-snow { position: absolute; inset: 0; overflow: hidden; }
+.christmas-sky-snow i {
+  position: absolute; top: -12px; left: var(--x); width: var(--size); height: var(--size);
+  border-radius: 50%; background: rgba(240,248,255,.86);
+  box-shadow: 0 0 8px rgba(205,230,255,.7);
+  opacity: .75; animation: cinematic-snow var(--fall) linear var(--delay) infinite;
+}
+@keyframes cinematic-snow {
+  0% { transform: translate3d(0,-3vh,0); opacity: 0; }
+  12% { opacity: .8; }
+  88% { opacity: .7; }
+  100% { transform: translate3d(var(--sway),108vh,0); opacity: 0; }
+}
+.santa-flight {
+  position: absolute; top: 10vh; left: -440px; width: clamp(250px, 34vw, 440px);
+  filter: drop-shadow(0 0 12px rgba(255,190,90,.32));
+  animation: santa-journey 22s cubic-bezier(.42,0,.58,1) infinite;
+  will-change: transform;
+}
+.santa-sleigh-art { display: block; width: 100%; overflow: visible; }
+.sleigh-body { transform-origin: 55% 75%; animation: sleigh-bob 2.8s ease-in-out infinite; }
+.reindeer-one { transform-origin: 90px 60px; animation: reindeer-flight 1.05s ease-in-out infinite; }
+.reindeer-two { transform-origin: 172px 52px; animation: reindeer-flight 1.05s ease-in-out -.52s infinite; }
+.sleigh-sparkles { animation: trail-glimmer 1.7s ease-in-out infinite alternate; }
+@keyframes santa-journey {
+  0% { transform: translate3d(-8vw, 0, 0) rotate(2deg); }
+  18% { transform: translate3d(28vw, 3vh, 0) rotate(-1deg); }
+  48% { transform: translate3d(70vw, -1vh, 0) rotate(1deg); }
+  76% { transform: translate3d(112vw, 4vh, 0) rotate(-2deg); }
+  100% { transform: translate3d(155vw, -1vh, 0) rotate(1deg); }
+}
+@keyframes sleigh-bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+@keyframes reindeer-flight { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-3deg); } }
+@keyframes trail-glimmer { from { opacity: .35; } to { opacity: 1; } }
+
+.christmas-gift-scene {
+  position: fixed; right: clamp(12px, 4vw, 62px); bottom: clamp(18px, 5vh, 56px);
+  width: clamp(92px, 13vw, 170px); aspect-ratio: 1.05; z-index: 1;
+  filter: drop-shadow(0 10px 22px rgba(255,160,55,.22));
+}
+.hero-gift-art { position: relative; z-index: 2; width: 100%; overflow: visible; }
+.gift-aura {
+  position: absolute; inset: 18% 4% 0; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,194,87,.46), rgba(255,154,45,.13) 42%, transparent 72%);
+  filter: blur(13px); animation: gift-aura 3.4s ease-in-out infinite;
+}
+.gift-lid {
+  transform-box: fill-box; transform-origin: 10% 95%;
+  animation: gift-open-close 6.8s cubic-bezier(.2,.7,.2,1) infinite;
+}
+.floating-gift { position: absolute; z-index: 3; font-size: clamp(17px, 2vw, 28px); opacity: 0; filter: drop-shadow(0 0 8px rgba(255,208,105,.8)); }
+.gift-small-one { left: 12%; top: 12%; animation: present-pop 6.8s ease-in-out infinite; }
+.gift-small-two { right: 7%; top: 8%; animation: present-pop 6.8s ease-in-out 0.28s infinite; }
+.gift-glint { position: absolute; color: #ffe6a0; text-shadow: 0 0 12px #ffc65e; opacity: 0; }
+.gift-glint-one { top: -8%; left: 20%; animation: glint-pop 6.8s ease-in-out infinite; }
+.gift-glint-two { top: 4%; right: 8%; animation: glint-pop 6.8s ease-in-out .3s infinite; }
+@keyframes gift-open-close {
+  0%, 17%, 76%, 100% { transform: rotate(0); }
+  28%, 62% { transform: rotate(-36deg) translate(-3px,-8px); }
+}
+@keyframes present-pop {
+  0%,20%,75%,100% { opacity: 0; transform: translateY(20px) scale(.55) rotate(-18deg); }
+  30% { opacity: 1; transform: translateY(-42px) scale(1.08) rotate(12deg); }
+  54% { opacity: 1; transform: translateY(-55px) scale(.95) rotate(-8deg); }
+  66% { opacity: 0; transform: translateY(-65px) scale(.7) rotate(18deg); }
+}
+@keyframes glint-pop { 0%,20%,74%,100% { opacity: 0; transform: scale(.4) rotate(0); } 34%,58% { opacity: 1; transform: scale(1.3) rotate(35deg); } }
+@keyframes gift-aura { 0%,100% { opacity: .45; transform: scale(.85); } 35%,60% { opacity: 1; transform: scale(1.18); } }
+
+@media (max-width: 640px) {
+  .santa-flight { top: 13vh; width: 245px; }
+  .christmas-gift-scene { right: 8px; bottom: 12px; width: 88px; opacity: .86; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-sky-snow i, .santa-flight, .sleigh-body, .reindeer-one, .reindeer-two,
+  .sleigh-sparkles, .gift-lid, .floating-gift, .gift-glint, .gift-aura { animation: none !important; }
+  .christmas-motion { opacity: .35; }
+}
