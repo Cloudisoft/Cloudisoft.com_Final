@@ -1,5 +1,6 @@
 import Layout from "../components/Layout";
 import Hero from "../components/Hero";
+import { ChristmasCampaignBanner } from "../components/ChristmasCampaign";
 import Marquee from "../components/Marquee";
 import ServicesGrid from "../components/ServicesGrid";
 import Products from "../components/Products";
@@ -16,6 +17,7 @@ export default function Home() {
   return (
     <Layout>
       <Hero />
+      <ChristmasCampaignBanner />
       <section id="christmas-offers" className="christmas-offers-showcase" aria-label="Christmas and New Year special offers">
         <div className="christmas-offers-inner">
           <p className="christmas-offers-kicker">✦ LIMITED-TIME FESTIVE EDITION · 2026–27 ✦</p>
