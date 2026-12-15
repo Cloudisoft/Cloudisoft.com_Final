@@ -141,13 +141,24 @@ function cloudiJson(res, status, data) { const body = JSON.stringify(data); res.
 async function cloudiChat(req, res) {
   if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
   if (!process.env.ANTHROPIC_API_KEY) return cloudiJson(res, 503, { error: 'Cloudi chat is temporarily unavailable. Please contact our team.' });
-  const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+  // Use the socket peer for rate limiting. Do not trust a client-supplied
+  // X-Forwarded-For value here; an untrusted value makes the limit bypassable.
+  const clientIp = String(req.socket.remoteAddress || 'unknown');
   const tick = Date.now();
+  // Bound the in-memory limiter so unique addresses cannot grow it forever.
+  if (cloudiRateLimits.size > 5000) {
+    for (const [ip, entry] of cloudiRateLimits) {
+      if (tick - entry.start >= 60000) cloudiRateLimits.delete(ip);
+    }
+    while (cloudiRateLimits.size > 5000) cloudiRateLimits.delete(cloudiRateLimits.keys().next().value);
+  }
   const rate = cloudiRateLimits.get(clientIp);
   if (!rate || tick - rate.start >= 60000) cloudiRateLimits.set(clientIp, { start: tick, count: 1 });
   else if (rate.count >= 15) return cloudiJson(res, 429, { error: 'Please wait a moment before sending another message.' });
   else rate.count++;
   try {
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    if (!contentType.includes('application/json')) return cloudiJson(res, 415, { error: 'Send chat messages as JSON.' });
     let raw = ''; for await (const chunk of req) { raw += chunk; if (Buffer.byteLength(raw) > 12000) return cloudiJson(res, 413, { error: 'Message too large.' }); }
     const input = JSON.parse(raw || '{}');
     if (typeof input.message !== 'string' || !input.message.trim() || input.message.length > 2000) return cloudiJson(res, 400, { error: 'Please enter a message up to 2,000 characters.' });
