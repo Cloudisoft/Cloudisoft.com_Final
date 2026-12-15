@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppFloat from "./WhatsAppFloat";
-import ClaudiWidget from "./cloudi/CloudiWidget";
+import CloudiWidget from "./cloudi/CloudiWidget";
 import Ambient from "./Ambient";
 import ChristmasCampaign from "./ChristmasCampaign";
 import useScrollFx from "../hooks/useScrollFx";
