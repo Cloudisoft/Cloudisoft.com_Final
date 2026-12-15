@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import "./claudi.css";
+import { CONTACT } from "../../lib/site";
 
 const ClaudiScene = lazy(() => import("./ClaudiScene"));
 
@@ -107,7 +108,7 @@ export default function ClaudiWidget() {
                 <a href="/services">Explore services <span>↗</span></a>
                 <a href="/pricing">View starting prices <span>↗</span></a>
                 <a href="/contact">Talk to our team <span>↗</span></a>
-                <a href="https://wa.me/918866819132?text=Hi%20Cloudisoft%2C%20I%20would%20like%20to%20speak%20with%20your%20team." target="_blank" rel="noopener noreferrer">WhatsApp our team <span>↗</span></a>
+                <a href={CONTACT.whatsapp.href} target="_blank" rel="noopener noreferrer">WhatsApp our team <span>↗</span></a>
               </div>
               <p className="claudi-panel-disclaimer">Live AI chat, campaign-controlled pricing, lead capture and team handoff are not connected yet.</p>
             </div>
