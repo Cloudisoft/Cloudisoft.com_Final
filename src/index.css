@@ -1885,3 +1885,57 @@ html.christmas-active .christmas-hero-reference > .section {
  html.christmas-active .christmas-hero-reference .christmas-hero-message h1 {font-size:34px;}
  html.christmas-active .christmas-hero-reference .christmas-hero-actions a {width:100%;}
 }
+
+
+/* Final festive accessory tuning: compact gift and a naturally worn,
+   left-leaning Santa cap anchored to the upper-left of the cloud mark. */
+html.christmas-active .christmas-gift-scene {
+  width:clamp(58px,7.2vw,96px) !important;
+  right:clamp(12px,2.2vw,30px) !important;
+  bottom:clamp(16px,3vh,30px) !important;
+  transform-origin:50% 100%;
+}
+html.christmas-active .christmas-gift-scene .hero-gift-art {
+  width:100%;
+  height:auto;
+}
+html.christmas-active .christmas-gift-scene .gift-aura {
+  inset:22% 8% 0;
+  filter:blur(8px);
+}
+html.christmas-active .christmas-gift-scene .gift-glint { font-size:13px; }
+html.christmas-active .christmas-gift-scene .floating-gift { font-size:15px; }
+html.christmas-active .christmas-logo-hat {
+  width:16px !important;
+  height:11px !important;
+  left:35% !important;
+  top:1px !important;
+  transform:translate(-50%,-64%) rotate(-32deg) !important;
+  transform-origin:70% 90%;
+}
+html.christmas-active .christmas-logo-hat::before {
+  left:-2px;
+  bottom:-2px;
+  width:19px;
+  height:4px;
+  transform:rotate(-3deg);
+}
+html.christmas-active .christmas-logo-hat::after {
+  right:-2px;
+  top:-3px;
+}
+@media(max-width:640px) {
+ html.christmas-active .christmas-gift-scene {
+   width:clamp(48px,14vw,66px) !important;
+   right:10px !important;
+   bottom:14px !important;
+ }
+ html.christmas-active .christmas-logo-hat {
+   width:14px !important;
+   height:10px !important;
+   left:34% !important;
+   top:1px !important;
+   transform:translate(-50%,-62%) rotate(-32deg) !important;
+ }
+ html.christmas-active .christmas-logo-hat::before { width:17px;height:4px; }
+}
