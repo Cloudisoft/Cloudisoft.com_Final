@@ -3,23 +3,6 @@ import { Float, RoundedBox, useGLTF } from "@react-three/drei";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
-function CircuitTree() {
-  const branches = [
-    [0,0,0,0,0.25], [0,0.12,0, -0.19,0.42], [0,0.12,0,0.19,0.42],
-    [-0.19,0.42,0,-0.3,0.58], [0.19,0.42,0,0.3,0.58], [0,0.25,0,0,0.62],
-  ];
-  return <group position={[0,0.54,0.91]}>
-    {branches.map(([x1,y1,z1,x2,y2],i)=><group key={i}>
-      <mesh position={[(x1+x2)/2,(y1+y2)/2,z1]} rotation={[0,0,-Math.atan2(x2-x1,y2-y1)]}>
-        <cylinderGeometry args={[0.012,0.016,Math.hypot(x2-x1,y2-y1),8]} />
-        <meshStandardMaterial color="#f4b844" emissive="#a95c12" emissiveIntensity={1.15} metalness={0.75} roughness={0.22}/>
-      </mesh>
-      <mesh position={[x2,y2,z1]}><sphereGeometry args={[0.035,12,12]}/><meshStandardMaterial color="#ffd66a" emissive="#ff9f22" emissiveIntensity={1.4}/></mesh>
-    </group>)}
-    <mesh position={[0,-0.02,0]}><cylinderGeometry args={[0.018,0.022,0.28,10]}/><meshStandardMaterial color="#f4b844" emissive="#a95c12" emissiveIntensity={1.1}/></mesh>
-  </group>;
-}
-
 function CloudCharacter({noticed,talking}:{noticed:boolean;talking:boolean}) {
   const group = useRef<THREE.Group>(null);
   const { scene } = useGLTF("/cloudi-headphones-final.glb");
