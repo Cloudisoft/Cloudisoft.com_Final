@@ -19,7 +19,7 @@ Cloudi is integrated as a site-wide, progressively loaded experience on the Clou
 - The procedural character is a visual prototype, not the exact approved master GLB. The GLB asset itself is not present in this repository branch. The exact source model must be supplied and imported to preserve Cloudi's approved face, proportions, circuit-tree emblem and branded headphones.
 - The approved character asset needs a production skeleton, facial blendshapes, animation clips and an animation state machine. The earlier inspected model was reported to have 52 meshes but no skeleton, animation clips or morph targets; re-check the actual source file before rigging.
 - Room scenes are currently stylized procedural placeholders. They need production-quality props, authored materials, baked lighting, room-specific activity animations and transitions.
-- The expanded panel is a navigational prototype. It is not connected to an LLM, a server-side knowledge base, an admin-controlled pricing store, consent-aware lead persistence, email notifications or an authenticated support escalation workflow.
+- The expanded panel now includes a server-side Claude chat endpoint at POST /api/cloudi/chat. The Anthropic key remains server-side and the assistant has a constrained Cloudisoft service/product and starting-price prompt. The endpoint is not yet a complete lead workflow: consent-aware lead persistence, email/WhatsApp escalation, an admin-controlled pricing source and authenticated admin mood controls remain outstanding.
 - Admin emotion/mood controls, seasonal festive toggle, analytics and full accessibility/performance QA are not yet implemented.
 
 ## Next delivery stages
