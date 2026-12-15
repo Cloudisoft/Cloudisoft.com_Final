@@ -985,3 +985,90 @@ details[open] .faq-icon { transform: rotate(45deg); }
 }
 @keyframes festive-lights { from { opacity:.58; } to { opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .christmas-active header::after { animation:none; } }
+
+/* Subtle continuous motion pass: aurora drift, layered snowfall, twinkling stars,
+   warm village windows and gentle offer-card light sweeps. */
+.christmas-active .christmas-hero {
+  background-size: 145% 145%, 130% 130%, 100% 100%;
+  animation: christmas-night-breathe 18s ease-in-out infinite alternate;
+}
+.christmas-active .christmas-hero::before {
+  animation: christmas-star-drift 34s linear infinite, christmas-sky-glow 8s ease-in-out infinite alternate;
+}
+.christmas-active .christmas-hero-village {
+  animation: village-parallax 22s ease-in-out infinite alternate;
+}
+.christmas-active .christmas-hero-village::before,
+.christmas-active .christmas-hero-village::after {
+  animation: cabin-warmth 3.6s ease-in-out infinite alternate;
+}
+.christmas-active .christmas-hero-village::after { animation-delay: -1.8s; }
+.christmas-active .christmas-offers-showcase::before {
+  animation: garland-twinkle 2.4s ease-in-out infinite alternate;
+}
+.christmas-active .christmas-offer-card {
+  animation: offer-card-float 6s ease-in-out infinite;
+}
+.christmas-active .christmas-offer-card:nth-child(2) { animation-delay: -2s; }
+.christmas-active .christmas-offer-card:nth-child(3) { animation-delay: -4s; }
+.christmas-active .christmas-offer-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 25%, rgba(255,231,174,.075) 48%, transparent 68%);
+  background-size: 230% 100%;
+  animation: card-light-sweep 8s ease-in-out infinite;
+}
+.christmas-active .christmas-tree { animation: tree-glow 3.5s ease-in-out infinite alternate, tree-sway 7s ease-in-out infinite; }
+.christmas-active .christmas-tree-right { animation-delay: -1.2s, -3.5s; }
+.christmas-active .christmas-snowman { animation: snowman-sway 5s ease-in-out infinite; }
+@keyframes christmas-night-breathe {
+  from { background-position: 0% 0%, 100% 0%, 50% 50%; }
+  to { background-position: 100% 30%, 0% 100%, 50% 50%; }
+}
+@keyframes christmas-star-drift {
+  from { background-position: 0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0,0 0; }
+  to { background-position: 0 0,0 0,0 0,220px 190px,-280px 230px,240px -210px,-300px 220px,260px -240px,0 0; }
+}
+@keyframes christmas-sky-glow {
+  from { filter: saturate(.92) brightness(.92); }
+  to { filter: saturate(1.18) brightness(1.12); }
+}
+@keyframes village-parallax {
+  from { transform: translate3d(-5px,0,0) scale(1); }
+  to { transform: translate3d(5px,-3px,0) scale(1.012); }
+}
+@keyframes cabin-warmth {
+  from { filter: drop-shadow(0 0 5px rgba(255,164,69,.12)); opacity: .78; }
+  to { filter: drop-shadow(0 0 19px rgba(255,190,92,.48)); opacity: 1; }
+}
+@keyframes garland-twinkle {
+  from { opacity: .55; filter: drop-shadow(0 0 4px rgba(255,196,93,.4)); }
+  to { opacity: 1; filter: drop-shadow(0 0 11px rgba(255,196,93,.95)); }
+}
+@keyframes offer-card-float {
+  0%,100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+@keyframes card-light-sweep {
+  0%,58% { background-position: 120% 0; opacity: 0; }
+  72% { opacity: 1; }
+  100% { background-position: -120% 0; opacity: 0; }
+}
+@keyframes tree-sway {
+  0%,100% { rotate: -1deg; }
+  50% { rotate: 1deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-active .christmas-hero,
+  .christmas-active .christmas-hero::before,
+  .christmas-active .christmas-hero-village,
+  .christmas-active .christmas-hero-village::before,
+  .christmas-active .christmas-hero-village::after,
+  .christmas-active .christmas-offers-showcase::before,
+  .christmas-active .christmas-offer-card,
+  .christmas-active .christmas-offer-card::after,
+  .christmas-active .christmas-tree { animation: none !important; }
+}
