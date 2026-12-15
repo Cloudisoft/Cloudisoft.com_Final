@@ -2107,3 +2107,13 @@ html.christmas-active body:has(.christmas-hero-reference) footer ~ .christmas-mo
 html.christmas-active body:has(.christmas-hero-reference) .christmas-motion > .christmas-garlands {
   display:none !important;
 }
+
+
+/* Remove the persistent green overhead garland and its dangling bulbs.
+   These are fixed to the viewport, which is why they reappear over the footer
+   when scrolling. Keep snow, gifts and other seasonal decoration active. */
+html.christmas-active body:has(.christmas-hero-reference) .christmas-motion .christmas-garlands,
+html.christmas-active body:has(.christmas-hero-reference) .christmas-motion .christmas-inner-garland {
+  display:none !important;
+  visibility:hidden !important;
+}
