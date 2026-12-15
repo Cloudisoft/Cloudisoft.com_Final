@@ -49,6 +49,13 @@ function ChristmasMotion() {
           </g>
         </svg>
       </div>
+      <div className="christmas-home-decor" aria-hidden="true">
+        <div className="christmas-inner-garland christmas-inner-garland-one"><span>✦</span><span>●</span><span>✧</span><span>●</span><span>✦</span></div>
+        <div className="christmas-inner-garland christmas-inner-garland-two"><span>●</span><span>✧</span><span>●</span><span>✦</span><span>●</span></div>
+        <div className="christmas-floating-present present-one"><i /><b /></div>
+        <div className="christmas-floating-present present-two"><i /><b /></div>
+        <div className="christmas-floating-present present-three"><i /><b /></div>
+      </div>
       <div className="christmas-sky-snow">
         {Array.from({ length: 34 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--size": `${2 + (i % 4)}px`, "--fall": `${8 + (i % 9)}s`, "--delay": `-${(i * 1.7) % 16}s`, "--sway": `${(i % 2 ? 1 : -1) * (12 + i % 20)}px` } as React.CSSProperties} />)}
       </div>
