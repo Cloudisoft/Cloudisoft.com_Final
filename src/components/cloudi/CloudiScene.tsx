@@ -48,10 +48,10 @@ function CloudCharacter({noticed,talking}:{noticed:boolean;talking:boolean}) {
     if (parts.rightEye) parts.rightEye.scale.y = eyeBase[1] * blink;
     if (parts.leftPupil) parts.leftPupil.visible = blink > 0.5;
     if (parts.rightPupil) parts.rightPupil.visible = blink > 0.5;
-    const talking = Math.sin(t * 8.5) > 0.35;
-    if (parts.mouth) parts.mouth.visible = talking;
-    if (parts.tongue) parts.tongue.visible = talking && Math.sin(t * 8.5) > 0.8;
-    if (parts.smile) parts.smile.visible = !talking;
+    const mouthOpen = talking && Math.sin(t * 8.5) > 0.15;
+    if (parts.mouth) parts.mouth.visible = mouthOpen;
+    if (parts.tongue) parts.tongue.visible = mouthOpen && Math.sin(t * 8.5) > 0.8;
+    if (parts.smile) parts.smile.visible = !mouthOpen;
   });
 
   return <group ref={group} scale={1.28} position={[0,1.28,0]}>
