@@ -1,63 +1,66 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import "./claudi.css";
 
 const ClaudiScene = lazy(() => import("./ClaudiScene"));
 
 type Routine = { room: string; activity: string; greeting: string };
-const WEEKDAY: Array<[number, number, string, string]> = [
-  [6.5, 7.5, "Bedroom", "Waking up and enjoying the morning light"],
-  [7.5, 8.5, "Fitness corner", "Doing a little morning stretch"],
-  [8.5, 9.5, "Bedroom", "Getting ready for the day"],
-  [9.5, 12, "Office desk", "Focused on today's work"],
-  [12, 13, "Office desk", "In a client meeting"],
-  [13, 14, "Dining lounge", "Taking a relaxed lunch break"],
-  [14, 16.5, "Office desk", "Working on a new idea"],
-  [16.5, 17.5, "Coffee corner", "Taking a coffee break"],
-  [17.5, 20, "Garden lounge", "Enjoying some fresh air"],
-  [20, 21.5, "Living room", "Unwinding after work"],
-  [21.5, 23, "Living room", "Having a quiet evening"],
-  [23.5, 24.5, "Bedroom", "Reading before sleep"],
-  [0.5, 6.5, "Bedroom", "Sleeping peacefully"],
+type Slot = { start: number; end: number; room: string; activity: string };
+const weekday: Slot[] = [
+  { start: 390, end: 450, room: "Bedroom", activity: "Waking up in the morning light" },
+  { start: 450, end: 510, room: "Fitness corner", activity: "Doing a gentle morning workout" },
+  { start: 510, end: 570, room: "Bedroom", activity: "Getting ready for the office" },
+  { start: 570, end: 720, room: "Office desk", activity: "Focused deep-work session" },
+  { start: 720, end: 780, room: "Office desk", activity: "Taking a client meeting" },
+  { start: 780, end: 840, room: "Dining lounge", activity: "Enjoying a lunch break" },
+  { start: 840, end: 990, room: "Office desk", activity: "Working on the afternoon sprint" },
+  { start: 990, end: 1050, room: "Coffee corner", activity: "Taking a chai and coffee break" },
+  { start: 1050, end: 1200, room: "Garden lounge", activity: "Unwinding in the garden" },
+  { start: 1200, end: 1290, room: "Living room", activity: "Relaxing after work" },
+  { start: 1290, end: 1410, room: "Living room", activity: "Enjoying dinner and a show" },
+  { start: 1410, end: 1440, room: "Bedroom", activity: "Reading before bed" },
+  { start: 0, end: 390, room: "Bedroom", activity: "Sleeping peacefully" },
 ];
-const WEEKEND: Array<[number, number, string, string]> = [
-  [8, 9.5, "Bedroom", "Sleeping in and waking up slowly"],
-  [9.5, 11, "Coffee corner", "Enjoying a slow weekend coffee"],
-  [11, 13.5, "Living room", "Gaming and listening to music"],
-  [13.5, 14.5, "Dining lounge", "Taking a relaxed lunch break"],
-  [14.5, 17, "Living room", "Relaxing on the sofa"],
-  [17, 20.5, "Garden lounge", "Enjoying the garden lights"],
-  [20.5, 23, "Living room", "Settling in for movie night"],
-  [23.5, 24.5, "Bedroom", "Reading before sleep"],
-  [0.5, 8, "Bedroom", "Sleeping peacefully"],
+const weekend: Slot[] = [
+  { start: 480, end: 570, room: "Bedroom", activity: "Sleeping in and waking slowly" },
+  { start: 570, end: 660, room: "Coffee corner", activity: "Enjoying a slow weekend brunch" },
+  { start: 660, end: 810, room: "Living room", activity: "Gaming and listening to music" },
+  { start: 810, end: 870, room: "Dining lounge", activity: "Enjoying a relaxed lunch" },
+  { start: 870, end: 1020, room: "Living room", activity: "Relaxing with a movie or a nap" },
+  { start: 1020, end: 1230, room: "Garden lounge", activity: "Hanging out under the garden lights" },
+  { start: 1230, end: 1380, room: "Living room", activity: "Enjoying weekend movie night" },
+  { start: 1380, end: 1440, room: "Bedroom", activity: "Reading or listening to lo-fi" },
+  { start: 0, end: 480, room: "Bedroom", activity: "Sleeping peacefully" },
 ];
 
 function getRoutine(): Routine {
   const now = new Date();
-  const hour = now.getHours() + now.getMinutes() / 60;
-  const schedule = now.getDay() === 0 || now.getDay() === 6 ? WEEKEND : WEEKDAY;
-  const slot = schedule.find(([start, end]) => hour >= start && hour < end) ?? schedule[schedule.length - 1];
-  return { room: slot[2], activity: slot[3], greeting: "Hi! I'm Claudi. Welcome to Cloudisoft! How can I help you today?" };
+  const minute = now.getHours() * 60 + now.getMinutes();
+  const schedule = now.getDay() === 0 || now.getDay() === 6 ? weekend : weekday;
+  const slot = schedule.find((item) => minute >= item.start && minute < item.end) ?? schedule[0];
+  return {
+    room: slot.room,
+    activity: slot.activity,
+    greeting: "Hi! I'm Claudi. Welcome to Cloudisoft! How can I help you today?",
+  };
 }
 
 export default function ClaudiWidget() {
-  const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [goodbye, setGoodbye] = useState(false);
   const [tabActive, setTabActive] = useState(true);
-  const routine = useMemo(getRoutine, []);
+  const [routine, setRoutine] = useState<Routine>(() => getRoutine());
   const [showGreeting, setShowGreeting] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const reveal = window.setTimeout(() => {
-      setVisible(true);
-      setShowGreeting(true);
-    }, 5000);
+    setVisible(true);
+    const greetingTimer = window.setTimeout(() => setShowGreeting(true), 5000);
+    const routineTimer = window.setInterval(() => setRoutine(getRoutine()), 30000);
     const onVisibility = () => setTabActive(!document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.clearTimeout(reveal);
+      window.clearTimeout(greetingTimer);
+      window.clearInterval(routineTimer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
@@ -68,7 +71,7 @@ export default function ClaudiWidget() {
     window.setTimeout(() => setGoodbye(false), 2300);
   };
 
-  if (!mounted || !visible) return null;
+  if (!visible) return null;
 
   return (
     <aside className={`claudi-dock ${open ? "claudi-dock-open" : ""}`} aria-label="Claudi AI assistant">
@@ -106,7 +109,7 @@ export default function ClaudiWidget() {
                 <a href="/contact">Talk to our team <span>↗</span></a>
                 <a href="https://wa.me/918866819132?text=Hi%20Cloudisoft%2C%20I%20would%20like%20to%20speak%20with%20your%20team." target="_blank" rel="noopener noreferrer">WhatsApp our team <span>↗</span></a>
               </div>
-              <p className="claudi-panel-disclaimer">Claudi's live AI conversation, controlled campaign pricing and lead handoff will be connected in the next integration stage.</p>
+              <p className="claudi-panel-disclaimer">Live AI chat, campaign-controlled pricing, lead capture and team handoff are not connected yet.</p>
             </div>
           </section>
         )}
