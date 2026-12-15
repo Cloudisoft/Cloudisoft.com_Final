@@ -2,7 +2,7 @@ name: Christmas campaign validation
 
 on:
   push:
-    branches: [christmas-2026-campaign]
+    branches: [main, christmas-2026-campaign]
   pull_request:
     branches: [main]
 
