@@ -181,7 +181,7 @@ async function cloudiChat(req, res) {
 const cloudiLeadRateLimits = new Map();
 async function cloudiLead(req, res) {
   if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
-  if (!process.env.RESEND_API_KEY) return cloudiJson(res, 503, { error: 'Lead handoff is not configured yet. Please use the contact page.' });
+  if (!process.env.RESEND_API_KEY || !process.env.CLOUDI_LEAD_FROM) return cloudiJson(res, 503, { error: 'Lead handoff is not configured yet. Please use the contact page.' });
   const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(value => value.trim());
   const clientIp = [...forwarded].reverse().find(value => net.isIP(value)) || String(req.socket.remoteAddress || 'unknown');
   const now = Date.now();
@@ -197,7 +197,7 @@ async function cloudiLead(req, res) {
     const email = typeof data.email === 'string' ? data.email.trim().slice(0, 254) : '';
     const message = typeof data.message === 'string' ? data.message.trim().slice(0, 2000) : '';
     if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message || data.consent !== true) return cloudiJson(res, 400, { error: 'Please provide your name, a valid email, project details and consent.' });
-    const emailResponse = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.CLOUDI_LEAD_FROM || 'Cloudisoft Website <onboarding@resend.dev>', to: [process.env.CLOUDI_LEAD_TO || 'connect@cloudisoft.com'], reply_to: email, subject: 'New Cloudi website enquiry', text: 'A visitor submitted a Cloudi enquiry.\n\nName: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' + message }), signal: AbortSignal.timeout(15000) });
+    const emailResponse = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.CLOUDI_LEAD_FROM, to: [process.env.CLOUDI_LEAD_TO || 'connect@cloudisoft.com'], reply_to: email, subject: 'New Cloudi website enquiry', text: 'A visitor submitted a Cloudi enquiry.\n\nName: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' + message }), signal: AbortSignal.timeout(15000) });
     if (!emailResponse.ok) { console.error('Cloudi lead email provider error', emailResponse.status); return cloudiJson(res, 502, { error: 'We could not send your enquiry right now. Please use the contact page.' }); }
     return cloudiJson(res, 200, { success: true });
   } catch (error) { console.error('Cloudi lead handoff error', error?.name || 'unknown'); return cloudiJson(res, 400, { error: 'Could not submit your enquiry. Please try again.' }); }
