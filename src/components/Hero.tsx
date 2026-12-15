@@ -1,5 +1,6 @@
 import VoiceDemo from "./VoiceDemo";
 import { ArrowRight } from "./Icons";
+import { ChristmasCampaignBanner } from "./ChristmasCampaign";
 
 export default function Hero() {
   const playDemo = () => {
@@ -41,6 +42,9 @@ export default function Hero() {
             <div className="christmas-demo-note">Your AI team, ready when your customers need you.</div>
           </div>
         </div>
+      </div>
+      <div className="christmas-hero-offer-overlay">
+        <ChristmasCampaignBanner />
       </div>
     </section>
   );
