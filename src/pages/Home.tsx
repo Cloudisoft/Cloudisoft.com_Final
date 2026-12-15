@@ -16,7 +16,7 @@ export default function Home() {
   return (
     <Layout>
       <Hero />
-      <section className="christmas-offers-showcase" aria-label="Christmas and New Year special offers">
+      <section id="christmas-offers" className="christmas-offers-showcase" aria-label="Christmas and New Year special offers">
         <div className="christmas-offers-inner">
           <p className="christmas-offers-kicker">✦ LIMITED-TIME FESTIVE EDITION · 2026–27 ✦</p>
           <h2>Christmas &amp; New Year Special Offers</h2>
