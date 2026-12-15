@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, RoundedBox } from "@react-three/drei";
+import { Float, RoundedBox, useGLTF } from "@react-three/drei";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
@@ -22,40 +22,43 @@ function CircuitTree() {
 
 function CloudCharacter({noticed}:{noticed:boolean}) {
   const group = useRef<THREE.Group>(null);
-  const leftEye = useRef<THREE.Mesh>(null);
-  const rightEye = useRef<THREE.Mesh>(null);
-  const puffs = useMemo(() => [
-    [-0.48,0.02,0,0.43],[0.48,0.02,0,0.43],[0,0.3,-0.02,0.5],
-    [-0.22,-0.28,0.02,0.46],[0.22,-0.28,0.02,0.46],[0,-0.03,0.24,0.55],
-  ] as const, []);
-  useFrame((state) => {
-    const t=state.clock.elapsedTime;
-    if(group.current){group.current.position.y=THREE.MathUtils.damp(group.current.position.y,noticed?1.52:1.28,noticed?2.8:1.6,1/60)+Math.sin(t*1.2)*0.025;group.current.rotation.y=Math.sin(t*0.34)*0.055;}
-    const blink=(Math.sin(t*0.72+1.1)>0.985)?0.12:1;
-    if(leftEye.current) leftEye.current.scale.y=blink;
-    if(rightEye.current) rightEye.current.scale.y=blink;
+  const { scene } = useGLTF("/cloudi-headphones-final.glb");
+  const model = useMemo(() => scene.clone(true), [scene]);
+  const parts = useMemo(() => ({
+    leftEye: model.getObjectByName("eyering-1") as THREE.Mesh | undefined,
+    rightEye: model.getObjectByName("eyering1") as THREE.Mesh | undefined,
+    leftPupil: model.getObjectByName("pupil-1") as THREE.Mesh | undefined,
+    rightPupil: model.getObjectByName("pupil1") as THREE.Mesh | undefined,
+    smile: model.getObjectByName("smile") as THREE.Mesh | undefined,
+    mouth: model.getObjectByName("mouth") as THREE.Mesh | undefined,
+    tongue: model.getObjectByName("tongue") as THREE.Mesh | undefined,
+  }), [model]);
+
+  const eyeBase = useMemo(() => [parts.leftEye?.scale.y ?? 1, parts.rightEye?.scale.y ?? 1], [parts]);
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime;
+    if (group.current) {
+      const targetY = noticed ? 1.55 : 1.28;
+      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, noticed ? 3.2 : 1.7, delta);
+      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, noticed ? 0.13 : Math.sin(t * 0.34) * 0.045, 2.2, delta);
+      group.current.rotation.z = Math.sin(t * 0.55) * 0.018;
+    }
+    const blink = Math.sin(t * 0.72 + 1.1) > 0.985 ? 0.12 : 1;
+    if (parts.leftEye) parts.leftEye.scale.y = eyeBase[0] * blink;
+    if (parts.rightEye) parts.rightEye.scale.y = eyeBase[1] * blink;
+    if (parts.leftPupil) parts.leftPupil.visible = blink > 0.5;
+    if (parts.rightPupil) parts.rightPupil.visible = blink > 0.5;
+    const talking = Math.sin(t * 8.5) > 0.35;
+    if (parts.mouth) parts.mouth.visible = talking;
+    if (parts.tongue) parts.tongue.visible = talking && Math.sin(t * 8.5) > 0.8;
+    if (parts.smile) parts.smile.visible = !talking;
   });
-  return <group ref={group}>
-    <group>
-      {puffs.map(([x,y,z,r],i)=><mesh key={i} position={[x,y,z]} castShadow><sphereGeometry args={[r,32,24]}/><meshStandardMaterial color="#fffaf4" roughness={0.9}/></mesh>)}
-      <mesh position={[0,0.02,0.48]} scale={[0.72,0.64,0.34]} castShadow><sphereGeometry args={[1,40,32]}/><meshStandardMaterial color="#fffdf9" roughness={0.84}/></mesh>
-      <mesh ref={leftEye} position={[-0.28,0.04,0.79]} scale={[0.15,0.19,0.07]}><sphereGeometry args={[1,32,24]}/><meshStandardMaterial color="#54291d" roughness={0.17}/></mesh>
-      <mesh ref={rightEye} position={[0.28,0.04,0.79]} scale={[0.15,0.19,0.07]}><sphereGeometry args={[1,32,24]}/><meshStandardMaterial color="#54291d" roughness={0.17}/></mesh>
-      {[-0.31,0.25].map((x,i)=><mesh key={i} position={[x+0.035,0.11,0.855]} scale={[0.043,0.052,0.018]}><sphereGeometry args={[1,16,12]}/><meshBasicMaterial color="white"/></mesh>)}
-      <mesh position={[0,-0.21,0.84]} rotation={[0,0,Math.PI]} scale={[0.12,0.045,0.025]}><sphereGeometry args={[1,24,16]}/><meshStandardMaterial color="#8c3b37" roughness={0.28}/></mesh>
-      {[-0.48,0.48].map((x,i)=><mesh key={i} position={[x,-0.02,0.72]} scale={[0.11,0.045,0.018]}><sphereGeometry args={[1,20,16]}/><meshBasicMaterial color="#ffb2a3" transparent opacity={0.38}/></mesh>)}
-      <CircuitTree/>
-      {[-1,1].map(side=><group key={side} position={[side*0.68,0.04,0.12]}>
-        <mesh rotation={[0,Math.PI/2,0]}><cylinderGeometry args={[0.3,0.3,0.17,48]}/><meshStandardMaterial color="#17151d" metalness={0.72} roughness={0.22}/></mesh>
-        <mesh rotation={[0,Math.PI/2,0]}><torusGeometry args={[0.285,0.04,12,48]}/><meshStandardMaterial color="#f3b747" metalness={0.82} roughness={0.18} emissive="#a85c12" emissiveIntensity={0.55}/></mesh>
-        <mesh position={[side*0.095,0,0]} rotation={[0,Math.PI/2,0]}><cylinderGeometry args={[0.19,0.19,0.025,40]}/><meshStandardMaterial color="#29212d" metalness={0.65} roughness={0.25}/></mesh>
-      </group>)}
-      <mesh position={[0,0.78,-0.015]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[0.7,0.045,12,64,Math.PI]}/><meshStandardMaterial color="#eab14c" metalness={0.86} roughness={0.19}/></mesh>
-      <mesh position={[-0.28,-0.56,0.46]} scale={[0.14,0.09,0.12]}><sphereGeometry args={[1,20,16]}/><meshStandardMaterial color="#fffaf4" roughness={0.9}/></mesh>
-      <mesh position={[0.28,-0.56,0.46]} scale={[0.14,0.09,0.12]}><sphereGeometry args={[1,20,16]}/><meshStandardMaterial color="#fffaf4" roughness={0.9}/></mesh>
-    </group>
+
+  return <group ref={group} scale={1.28} position={[0,1.28,0]}>
+    <primitive object={model} />
   </group>;
 }
+useGLTF.preload("/cloudi-headphones-final.glb");
 
 function Sofa({position=[0,0,-0.75]}:{position?:[number,number,number]}) {
   return <group position={position}>
