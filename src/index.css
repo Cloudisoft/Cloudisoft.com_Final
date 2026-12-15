@@ -2098,3 +2098,12 @@ body:has(.christmas-hero-reference) .christmas-floating-present:after{
   position:relative;
   z-index:2;
 }
+
+
+/* Do not pin the hero's overhead evergreen strand across the footer.
+   This removes the green horizontal garland and its hanging bulbs/lights
+   from the footer view while leaving the page's other Christmas accents intact. */
+html.christmas-active body:has(.christmas-hero-reference) footer ~ .christmas-motion .christmas-garlands,
+html.christmas-active body:has(.christmas-hero-reference) .christmas-motion > .christmas-garlands {
+  display:none !important;
+}
