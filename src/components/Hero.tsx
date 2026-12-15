@@ -1,5 +1,4 @@
 import VoiceDemo from "./VoiceDemo";
-import christmasSceneHtml from "../../public/cloudisoft-christmas-hero-scene.html?raw";
 import { ArrowRight } from "./Icons";
 
 export default function Hero() {
@@ -13,7 +12,7 @@ export default function Hero() {
       <div className="christmas-hero-scene" aria-hidden="true">
         <iframe
           className="christmas-hero-html-scene"
-          srcDoc={christmasSceneHtml}
+          src="/cloudisoft-christmas-hero-scene.html?v=hero-scene-final"
           title="Animated Christmas winter village scene"
           loading="eager"
           tabIndex={-1}
