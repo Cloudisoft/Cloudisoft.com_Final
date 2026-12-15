@@ -82,6 +82,35 @@ function ChristmasMotion() {
   );
 }
 
+export function ChristmasCampaignBanner() {
+  const now = useNow();
+  if (!now || now < CAMPAIGN_START || now >= CAMPAIGN_END) return null;
+  const whatsapp = "https://wa.me/916359982596?text=" + encodeURIComponent("Hi Cloudisoft, I'd like to claim a Christmas 2026 festive offer.");
+  return (
+    <section className="christmas-campaign" aria-label="Cloudisoft Christmas campaign">
+      <div className="christmas-campaign-garland" aria-hidden="true"><span>✦</span><span>🎄</span><span>✧</span><span>🎁</span><span>✦</span></div>
+      <div className="christmas-campaign-inner">
+        <div className="christmas-campaign-copy">
+          <span className="christmas-kicker">✦ CLOUDISOFT FESTIVE EDITION 2026–27 · OFFERS LIVE NOW</span>
+          <p className="christmas-campaign-title">Your Holidays. Our Technology.</p>
+          <p className="christmas-campaign-subtitle">You Celebrate. We Automate. Make more room for what matters this holiday season.</p>
+        </div>
+        <div className="christmas-campaign-action">
+          <span className="christmas-live">Christmas offers are live · Bookings open</span>
+          <Countdown now={now} target={CAMPAIGN_END} label="Offer ends 5 January ·" />
+          <a className="christmas-cta" href={whatsapp} target="_blank" rel="noopener noreferrer">Claim your offer <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div className="christmas-offer-strip" aria-label="Christmas offer prices">
+        <span><b>Websites</b> $69</span><span><b>E-commerce Websites</b> $350</span><span><b>AI Voice Agents</b> $799</span>
+        <small>Website offer: free domain for 1 year + 2 business emails for 1 year. Hosting charges separate.</small>
+      </div>
+      <span className="christmas-campaign-gift christmas-campaign-gift-left" aria-hidden="true">🎁</span>
+      <span className="christmas-campaign-gift christmas-campaign-gift-right" aria-hidden="true">🎀</span>
+    </section>
+  );
+}
+
 export default function ChristmasCampaign() {
   const now = useNow();
   useEffect(() => {
@@ -90,29 +119,5 @@ export default function ChristmasCampaign() {
     return () => document.documentElement.classList.remove("christmas-active");
   }, [now]);
   if (!now || now < CAMPAIGN_START || now >= CAMPAIGN_END) return null;
-
-  const whatsapp = "https://wa.me/916359982596?text=" + encodeURIComponent("Hi Cloudisoft, I'd like to claim a Christmas 2026 festive offer.");
-  return (
-    <>
-      <ChristmasMotion />
-      <section className="christmas-campaign" aria-label="Cloudisoft Christmas campaign">
-        <div className="christmas-campaign-inner">
-          <div className="christmas-campaign-copy">
-            <span className="christmas-kicker">✦ CLOUDISOFT FESTIVE EDITION 2026–27 · OFFERS LIVE NOW</span>
-            <p className="christmas-campaign-title">Your Holidays. Our Technology.</p>
-            <p className="christmas-campaign-subtitle">You Celebrate. We Automate. Make more room for what matters this holiday season.</p>
-          </div>
-          <div className="christmas-campaign-action">
-            <span className="christmas-live">Christmas offers are live · Bookings open</span>
-            <Countdown now={now} target={CAMPAIGN_END} label="Offer ends 5 January ·" />
-            <a className="christmas-cta" href={whatsapp} target="_blank" rel="noopener noreferrer">Claim your offer <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div className="christmas-offer-strip" aria-label="Christmas offer prices">
-          <span><b>Websites</b> $69</span><span><b>E-commerce Websites</b> $350</span><span><b>AI Voice Agents</b> $799</span>
-          <small>Website offer: free domain for 1 year + 2 business emails for 1 year. Hosting charges separate.</small>
-        </div>
-      </section>
-    </>
-  );
+  return <ChristmasMotion />;
 }
