@@ -98,7 +98,7 @@ export function ChristmasCampaignBanner() {
         </div>
       </div>
       <div className="christmas-offer-strip" aria-label="Christmas offer prices">
-        <span><b>Websites</b> $69</span><span><b>E-commerce Websites</b> $350</span><span><b>AI Voice Agents</b> $799</span>
+        <span><b>Websites</b> <del>$200</del> <strong>$69</strong></span><span><b>E-commerce Websites</b> <del>$500</del> <strong>$350</strong></span><span><b>AI Voice Agents</b> <del>$1,000</del> <strong>$799</strong></span>
         <small>Website offer: free domain for 1 year + 2 business emails for 1 year. Hosting charges separate.</small>
       </div>
       <span className="christmas-campaign-gift christmas-campaign-gift-left" aria-hidden="true">🎁</span>
