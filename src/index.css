@@ -834,3 +834,130 @@ details[open] .faq-icon { transform: rotate(45deg); }
 @media (max-width: 640px) {
   .santa-flight { width: 255px; height: 112px; top: 108px; }
 }
+
+/* Reference-led festive homepage composition: preserve original copy and controls,
+   while adding the snowy Alpine night scene and a dedicated offer showcase. */
+.christmas-active .christmas-hero {
+  min-height: 690px;
+  padding-bottom: 4.5rem;
+  background:
+    radial-gradient(ellipse at 77% 30%, rgba(34,110,190,.32), transparent 38%),
+    radial-gradient(ellipse at 50% 80%, rgba(92,45,173,.30), transparent 48%),
+    linear-gradient(180deg, rgba(5,10,35,.96) 0%, rgba(10,15,55,.92) 58%, rgba(14,17,49,.98) 100%);
+}
+.christmas-active .christmas-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: .96;
+  background:
+    radial-gradient(ellipse at 12% 72%, rgba(255,174,75,.28), transparent 17%),
+    radial-gradient(ellipse at 91% 74%, rgba(255,185,91,.22), transparent 19%),
+    radial-gradient(ellipse at 50% 100%, rgba(235,244,255,.16), transparent 24%),
+    radial-gradient(1.5px 1.5px at 14% 18%, #fff 50%, transparent 100%),
+    radial-gradient(2px 2px at 28% 30%, #dceaff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 56% 13%, #fff 50%, transparent 100%),
+    radial-gradient(2px 2px at 77% 19%, #fff 50%, transparent 100%),
+    radial-gradient(1px 1px at 91% 39%, #fff 50%, transparent 100%),
+    linear-gradient(180deg, transparent 56%, rgba(7,13,39,.18) 70%, rgba(230,241,255,.16) 100%);
+  background-size: auto,auto,auto, 220px 190px,280px 230px,240px 210px,300px 220px,260px 240px,auto;
+}
+.christmas-active .christmas-hero-village {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    linear-gradient(145deg, transparent 0 53%, rgba(18,32,79,.95) 53.2% 62%, transparent 62.2%) left bottom / 58% 48% no-repeat,
+    linear-gradient(215deg, transparent 0 48%, rgba(21,37,88,.92) 48.2% 62%, transparent 62.2%) right bottom / 60% 48% no-repeat;
+}
+.christmas-active .christmas-hero-village::before,
+.christmas-active .christmas-hero-village::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 34%;
+  height: 36%;
+  opacity: .9;
+  background:
+    linear-gradient(135deg, transparent 0 28%, #d8e9ff 28.5% 30%, transparent 30.5%) 0 0/100% 100%,
+    linear-gradient(45deg, transparent 0 28%, #d8e9ff 28.5% 30%, transparent 30.5%) 0 0/100% 100%,
+    linear-gradient(180deg, #17254d 0 100%);
+  clip-path: polygon(0 38%, 18% 38%, 50% 0, 82% 38%, 100% 38%, 100% 100%, 0 100%);
+  box-shadow: inset 0 0 40px rgba(255,176,73,.3);
+}
+.christmas-active .christmas-hero-village::before { left: -4%; transform: scale(.82); transform-origin: bottom left; }
+.christmas-active .christmas-hero-village::after { right: -3%; transform: scale(.9); transform-origin: bottom right; }
+.christmas-active .christmas-hero-village > span { position: absolute; z-index: 2; pointer-events: none; }
+.christmas-active .christmas-snowman { left: 3%; bottom: 8%; font-size: clamp(54px,8vw,100px); filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); animation: snowman-sway 5s ease-in-out infinite; }
+.christmas-active .christmas-tree { bottom: 9%; font-size: clamp(48px,7vw,90px); filter: drop-shadow(0 0 18px rgba(255,197,102,.28)); animation: tree-glow 3.5s ease-in-out infinite alternate; }
+.christmas-active .christmas-tree-left { left: 21%; }
+.christmas-active .christmas-tree-right { right: 4%; bottom: 15%; font-size: clamp(64px,9vw,116px); }
+.christmas-active .christmas-moon { top: 14%; right: 12%; color: #ffe5ad; font-size: clamp(34px,5vw,60px); text-shadow: 0 0 28px rgba(255,216,151,.85); animation: moon-pulse 4s ease-in-out infinite; }
+.christmas-active .christmas-hero > .section { position: relative; z-index: 3; }
+.christmas-active .christmas-hero .eyebrow { color: #ffe3b4; }
+.christmas-active .christmas-hero h1 { text-shadow: 0 3px 28px rgba(3,8,30,.68); }
+.christmas-active .christmas-hero .reveal:not(.is-in) { /* keep the site's original reveal behavior */ }
+@keyframes snowman-sway { 0%,100% { transform: rotate(-2deg) translateY(0); } 50% { transform: rotate(2deg) translateY(-5px); } }
+@keyframes tree-glow { from { filter: drop-shadow(0 0 10px rgba(255,197,102,.16)); } to { filter: drop-shadow(0 0 24px rgba(255,197,102,.48)); } }
+@keyframes moon-pulse { 0%,100% { opacity:.78; transform:scale(.97); } 50% { opacity:1; transform:scale(1.04); } }
+
+.christmas-offers-showcase {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(46px,6vw,78px) 20px clamp(36px,5vw,58px);
+  color: #fff8ed;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(117,49,177,.32), transparent 48%),
+    radial-gradient(ellipse at 8% 100%, rgba(255,117,47,.15), transparent 35%),
+    linear-gradient(180deg,#0b1032 0%,#100923 100%);
+  border-top: 1px solid rgba(255,221,163,.24);
+  border-bottom: 1px solid rgba(255,221,163,.16);
+}
+.christmas-offers-showcase::before {
+  content:"";
+  position:absolute; inset:0 0 auto; height:12px;
+  background: radial-gradient(circle, #ffe1a0 0 1.5px, transparent 3px) 0 0/34px 12px repeat-x;
+  filter: drop-shadow(0 0 7px #ffc45d);
+  opacity:.85;
+}
+.christmas-offers-inner { position:relative; z-index:1; max-width:1120px; margin:0 auto; text-align:center; }
+.christmas-offers-kicker { color:#ffda9a; font:600 10px/1.4 ui-monospace,monospace; letter-spacing:.2em; }
+.christmas-offers-inner h2 { margin-top:10px; font-size:clamp(28px,4.2vw,48px); line-height:1.08; text-shadow:0 3px 22px rgba(255,151,66,.24); }
+.christmas-offers-intro { margin-top:10px; color:rgba(255,248,237,.68); font-size:14px; }
+.christmas-offer-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:32px; }
+.christmas-offer-card {
+  position:relative; display:flex; min-height:250px; flex-direction:column; align-items:center;
+  padding:24px 20px 22px; border:1px solid rgba(255,208,135,.42); border-radius:22px;
+  background:linear-gradient(155deg,rgba(35,20,67,.96),rgba(11,12,39,.96));
+  box-shadow:0 12px 40px rgba(0,0,0,.28), inset 0 0 30px rgba(255,177,91,.045);
+  transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease;
+}
+.christmas-offer-card:hover { transform:translateY(-7px); border-color:rgba(255,215,144,.9); box-shadow:0 18px 48px rgba(255,143,54,.14),inset 0 0 32px rgba(255,177,91,.08); }
+.christmas-offer-icon { display:grid; place-items:center; width:44px; height:44px; border:1px solid rgba(255,209,120,.5); border-radius:14px; color:#ffcf72; font-size:25px; box-shadow:0 0 22px rgba(255,179,79,.15); }
+.christmas-offer-card p { margin-top:13px; font-size:17px; font-weight:700; }
+.christmas-offer-card strong { margin-top:4px; color:#ffd54e; font:700 clamp(38px,5vw,52px)/1 "Bricolage Grotesque",sans-serif; text-shadow:0 0 24px rgba(255,193,55,.26); }
+.christmas-offer-card small { display:block; max-width:280px; min-height:42px; margin-top:12px; color:rgba(255,248,237,.67); font-size:12px; line-height:1.55; }
+.christmas-offer-card a { margin-top:auto; display:inline-flex; padding:10px 18px; border-radius:999px; color:#211025; background:linear-gradient(100deg,#ffb347,#ffe18b); font-size:12px; font-weight:800; box-shadow:0 7px 20px rgba(255,168,62,.2); }
+.christmas-offer-voice { border-color:rgba(218,105,255,.62); box-shadow:0 0 28px rgba(183,79,255,.1),inset 0 0 30px rgba(190,81,255,.08); }
+.christmas-offer-voice .christmas-offer-icon { color:#f0a3ff; border-color:rgba(218,105,255,.58); }
+.christmas-offer-voice strong { color:#f29aff; }
+.christmas-offer-web { border-color:rgba(255,184,73,.75); box-shadow:0 0 32px rgba(255,172,62,.13),inset 0 0 34px rgba(255,185,73,.08); }
+.christmas-offer-commerce { border-color:rgba(125,158,255,.58); }
+.christmas-offers-terms { margin-top:22px; color:rgba(255,248,237,.5); font-size:11px; letter-spacing:.04em; }
+@media (max-width:760px) {
+  .christmas-active .christmas-hero { min-height:640px; }
+  .christmas-active .christmas-snowman { left:-2%; bottom:4%; font-size:56px; opacity:.8; }
+  .christmas-active .christmas-tree-left { left:8%; bottom:4%; font-size:44px; }
+  .christmas-active .christmas-tree-right { right:-4%; bottom:7%; font-size:62px; }
+  .christmas-active .christmas-moon { right:8%; top:17%; }
+  .christmas-offer-cards { grid-template-columns:1fr; max-width:440px; margin:26px auto 0; gap:12px; }
+  .christmas-offer-card { min-height:225px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-active .christmas-snowman, .christmas-active .christmas-tree, .christmas-active .christmas-moon,
+  .christmas-offer-card { animation:none; transition:none; }
+}
