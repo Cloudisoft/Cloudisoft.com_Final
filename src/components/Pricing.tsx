@@ -33,10 +33,19 @@ export default function Pricing({ eyebrow = "Pricing" }: { eyebrow?: string }) {
               </div>
               <p className="mt-1.5 text-[13.5px] text-mute">{p.blurb}</p>
               <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.18em] text-mute">Starting from</p>
-              <p className="mt-1 font-display text-5xl font-semibold tracking-tight">
-                <CountUp to={p.from} prefix="$" />
-                <span className="ml-1 align-top text-xl text-amber">+</span>
-              </p>
+              {p.id === "web" || p.id === "voice" ? (
+                <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                  <del className="text-xl text-mute/70"><CountUp to={p.from} prefix="$" /></del>
+                  <p className="font-display text-5xl font-semibold tracking-tight text-amber">
+                    <CountUp to={p.id === "web" ? 69 : 799} prefix="$" />
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-1 font-display text-5xl font-semibold tracking-tight">
+                  <CountUp to={p.from} prefix="$" />
+                  <span className="ml-1 align-top text-xl text-amber">+</span>
+                </p>
+              )}
               <ul className="mt-7 space-y-3 border-t hairline pt-6 text-[14px] text-bone/75">
                 {p.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5">
