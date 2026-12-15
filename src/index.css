@@ -1406,3 +1406,49 @@ html.christmas-active .christmas-logo-hat {
 @media (min-width: 640px) {
   html.christmas-active .christmas-logo-hat { top: -6px; }
 }
+
+/* Animated evergreen garlands draped in diagonal U-shaped swags above the navbar. */
+html.christmas-active .christmas-garlands {
+  position:fixed;
+  inset:0 0 auto;
+  width:100%;
+  height:clamp(76px,10vw,132px);
+  z-index:75;
+  pointer-events:none;
+  overflow:visible;
+  filter:drop-shadow(0 3px 8px rgba(0,0,0,.48));
+}
+html.christmas-active .christmas-garlands svg {
+  display:block;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+html.christmas-active .christmas-garlands .garland-sway {
+  transform-box:fill-box;
+  transform-origin:50% 0%;
+  animation:garland-gentle-sway 6.5s ease-in-out infinite alternate;
+}
+html.christmas-active .christmas-garlands .garland-bulb {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:garland-bulb-twinkle 2.1s ease-in-out infinite;
+  animation-delay:var(--bulb-delay,0s);
+  filter:url(#garlandGlow);
+}
+@keyframes garland-gentle-sway {
+  0% { transform:translateY(-1px) rotate(-.25deg); }
+  100% { transform:translateY(3px) rotate(.25deg); }
+}
+@keyframes garland-bulb-twinkle {
+  0%,100% { opacity:.68; }
+  48% { opacity:1; }
+  70% { opacity:.82; }
+}
+@media(max-width:640px) {
+  html.christmas-active .christmas-garlands { height:78px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html.christmas-active .christmas-garlands .garland-sway,
+  html.christmas-active .christmas-garlands .garland-bulb { animation:none; }
+}
