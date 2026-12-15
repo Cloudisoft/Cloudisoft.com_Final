@@ -2041,9 +2041,29 @@ body:has(.christmas-hero-reference) .present-two{right:2%;top:54%;transform:scal
 body:has(.christmas-hero-reference) .present-three{left:4%;top:79%;transform:scale(.62);animation-delay:-3.5s}
 @keyframes present-bob{0%,100%{translate:0 0;rotate:-5deg}50%{translate:0 -12px;rotate:6deg}}
 body:has(.christmas-hero-reference) main>section:not(.christmas-hero-reference):not(.christmas-campaign):not(.christmas-offers-showcase){position:relative}
-body:has(.christmas-hero-reference) main>section:not(.christmas-hero-reference):not(.christmas-campaign):not(.christmas-offers-showcase):after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:13px;pointer-events:none;background:radial-gradient(ellipse at 8% 0%,#ffffffdf 0 8%,transparent 28%),radial-gradient(ellipse at 28% 100%,#dde bff80 0 12%,transparent 34%),radial-gradient(ellipse at 58% 0%,#ffffffb8 0 7%,transparent 25%),radial-gradient(ellipse at 86% 100%,#e1eeff7a 0 13%,transparent 36%);filter:drop-shadow(0 -2px 4px #d2e5ff30);opacity:.72}
+body:has(.christmas-hero-reference) main>section:not(.christmas-hero-reference):not(.christmas-campaign):not(.christmas-offers-showcase):after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:13px;pointer-events:none;background:radial-gradient(ellipse at 8% 0%,#ffffffdf 0 8%,transparent 28%),radial-gradient(ellipse at 28% 100%,#xddeeff80 0 12%,transparent 34%),radial-gradient(ellipse at 58% 0%,#ffffffb8 0 7%,transparent 25%),radial-gradient(ellipse at 86% 100%,#e1eeff7a 0 13%,transparent 36%);filter:drop-shadow(0 -2px 4px #d2e5ff30);opacity:.72}
 body:has(.christmas-hero-reference) .christmas-offer-card{position:relative;overflow:visible}
 body:has(.christmas-hero-reference) .christmas-offer-card:before{content:"";position:absolute;left:14px;right:14px;top:-8px;height:16px;border-radius:50%;border-top:4px solid #245b3b;border-bottom:2px solid #c8a66b;filter:drop-shadow(0 0 5px #f8c96a);pointer-events:none}
 body:has(.christmas-hero-reference) .christmas-offer-card:after{content:"✦  🎁  ✦";position:absolute;right:12px;top:-21px;font-size:13px;color:#ffe3a0;text-shadow:0 0 8px #ffbf55;animation:christmas-bulb-switch 2.1s steps(2,end) infinite}
 @media(max-width:700px){body:has(.christmas-hero-reference) .christmas-home-decor{inset:68px 0 0;opacity:.7}body:has(.christmas-hero-reference) .christmas-inner-garland{height:48px;top:24%}body:has(.christmas-hero-reference) .christmas-inner-garland-two{top:68%}body:has(.christmas-hero-reference) .christmas-floating-present{width:27px;height:23px}body:has(.christmas-hero-reference) .present-one{left:1%;top:39%}body:has(.christmas-hero-reference) .present-two{right:1%;top:67%}body:has(.christmas-hero-reference) .present-three{display:none}body:has(.christmas-hero-reference) main>section:not(.christmas-hero-reference):not(.christmas-campaign):not(.christmas-offers-showcase):after{height:8px}}
 @media(prefers-reduced-motion:reduce){body:has(.christmas-hero-reference) .christmas-floating-present,body:has(.christmas-hero-reference) .christmas-inner-garland span{animation:none}}
+
+/* Gift lids gently open and close with a small festive sparkle. */
+body:has(.christmas-hero-reference) .christmas-floating-present:before{
+  transform-origin:50% 100%;
+  animation:gift-lid-open 6.5s ease-in-out infinite;
+}
+body:has(.christmas-hero-reference) .christmas-floating-present:after{
+  content:"✦";position:absolute;left:50%;top:-26px;color:#ffe7a0;font-size:15px;
+  opacity:0;text-shadow:0 0 9px #fff1a8,0 0 18px #ffb84d;
+  animation:gift-spark 6.5s ease-in-out infinite;
+}
+@keyframes gift-lid-open{
+  0%,34%,100%{transform:perspective(80px) rotateX(0)}
+  43%,68%{transform:perspective(80px) rotateX(-48deg) translateY(-3px)}
+  76%{transform:perspective(80px) rotateX(0)}
+}
+@keyframes gift-spark{
+  0%,36%,78%,100%{opacity:0;transform:translate(-50%,5px) scale(.5)}
+  48%,62%{opacity:1;transform:translate(-50%,-9px) scale(1.2)}
+}
