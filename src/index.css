@@ -2198,3 +2198,33 @@ html.christmas-active .christmas-logo-mark .christmas-logo-hat::after {
     padding-bottom: 18px;
   }
 }
+
+
+/* Extend the animated HTML Christmas scene behind the fixed 68px navbar.
+   The iframe remains clipped to its own scene viewport; the hero itself allows
+   that viewport to rise behind the header without clipping it at the section edge. */
+.christmas-hero-reference {
+  overflow:visible !important;
+}
+.christmas-hero-reference .christmas-hero-scene {
+  position:absolute !important;
+  top:-68px !important;
+  left:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  height:auto !important;
+  overflow:hidden !important;
+  z-index:0 !important;
+  background:#080b2b !important;
+}
+.christmas-hero-reference .christmas-hero-html-scene {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+}
+@media(max-width:700px) {
+  .christmas-hero-reference .christmas-hero-scene {
+    top:-68px !important;
+  }
+}
