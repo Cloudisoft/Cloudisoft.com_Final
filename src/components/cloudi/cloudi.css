@@ -11,3 +11,9 @@
 .cloudi-chat-form input { flex:1; min-width:0; border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:11px 12px; color:inherit; background:rgba(255,255,255,.07); }
 .cloudi-chat-form button { border:0; border-radius:12px; padding:0 15px; color:#1b1230; background:linear-gradient(100deg,#ff9b43,#ffd36a); font-weight:700; cursor:pointer; }
 .cloudi-chat-form button:disabled { opacity:.55; cursor:not-allowed; }
+
+.cloudi-chat-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.cloudi-chat-toolbar .cloudi-panel-note{margin:0}
+.cloudi-clear-chat{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.05);color:#d8c9df;font-size:10px;cursor:pointer}
+.cloudi-clear-chat:disabled{opacity:.5;cursor:not-allowed}
+.cloudi-clear-chat:focus-visible,.cloudi-chat-form button:focus-visible,.cloudi-chat-form input:focus-visible{outline:2px solid #ffd36a;outline-offset:2px}
