@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, RoundedBox, useGLTF } from "@react-three/drei";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 function CloudCharacter({noticed,talking,waving,activity}:{noticed:boolean;talking:boolean;waving:boolean;activity:string}) {
@@ -89,7 +89,10 @@ function Garden() {
 }
 function RoomScene({room}:{room:string}) {
   const name=room.toLowerCase();
-  return <group>
+  const roomGroup=useRef<THREE.Group>(null);
+  useEffect(()=>{ if(roomGroup.current) roomGroup.current.scale.setScalar(0.94); },[room]);
+  useFrame((_,delta)=>{ if(roomGroup.current){ const next=THREE.MathUtils.damp(roomGroup.current.scale.x,1,3.8,delta); roomGroup.current.scale.setScalar(next); } });
+  return <group ref={roomGroup}>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.08,0]}><planeGeometry args={[6,5]}/><meshStandardMaterial color={name.includes("garden")?"#1c4938":"#30243c"} roughness={0.92}/></mesh>
     <mesh position={[0,1.55,-1.95]}><boxGeometry args={[5.8,3.2,0.12]}/><meshStandardMaterial color={name.includes("garden")?"#172c2b":"#20162f"} roughness={0.95}/></mesh>
     {name.includes("office")?<Desk/>:name.includes("bedroom")?<Bed/>:name.includes("fitness")?<group><RoundedBox args={[2.4,0.08,1.25]} radius={0.06} position={[0,0.04,-0.7]}><meshStandardMaterial color="#68516e"/></RoundedBox><mesh position={[0,0.2,-0.7]}><cylinderGeometry args={[0.07,0.07,0.3,20]}/><meshStandardMaterial color="#b4a6a2"/></mesh></group>:name.includes("coffee")?<group><Table/><Plant position={[1.5,0,-1]}/><mesh position={[0.35,0.91,0.08]}><cylinderGeometry args={[0.1,0.1,0.16,24]}/><meshStandardMaterial color="#f1e3d0"/></mesh></group>:name.includes("dining")?<Table/>:name.includes("garden")?<Garden/>:<Sofa/>}
