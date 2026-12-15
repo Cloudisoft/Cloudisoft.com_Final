@@ -1397,3 +1397,12 @@ html.christmas-active .santa-sleigh-art {
    width:210px;top:15%;animation-duration:30s;opacity:.9;
  }
 }
+
+/* Lift the Santa hat clear of the cloud mark while keeping it anchored to the icon. */
+html.christmas-active .christmas-logo-hat {
+  top: -5px;
+  transform: translate(-50%, -82%) rotate(17deg);
+}
+@media (min-width: 640px) {
+  html.christmas-active .christmas-logo-hat { top: -6px; }
+}
