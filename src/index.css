@@ -2117,3 +2117,17 @@ html.christmas-active body:has(.christmas-hero-reference) .christmas-motion .chr
   display:none !important;
   visibility:hidden !important;
 }
+
+
+/* Final logo-cap alignment: lift the cap slightly so its white brim clears
+   the cloud mark instead of touching/overlapping its top outline. */
+html.christmas-active .christmas-logo-mark .christmas-logo-hat {
+  top:-3px !important;
+  transform:translate(-50%,-66%) rotate(-32deg) !important;
+}
+@media(max-width:640px) {
+  html.christmas-active .christmas-logo-mark .christmas-logo-hat {
+    top:-3px !important;
+    transform:translate(-50%,-66%) rotate(-32deg) !important;
+  }
+}
