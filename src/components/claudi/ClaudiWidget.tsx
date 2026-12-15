@@ -78,7 +78,7 @@ export default function ClaudiWidget() {
       <div className="claudi-stage">
         <div className="claudi-stage-glow" />
         <Suspense fallback={<div className="claudi-loading"><span className="claudi-loading-orb" /> Claudi is getting ready…</div>}>
-          <ClaudiScene active={tabActive} room={routine.room} />
+          <ClaudiScene active={tabActive} room={routine.room} noticed={showGreeting} />
         </Suspense>
         {!open && (
           <button className="claudi-character-hitarea" onClick={() => { setOpen(true); setShowGreeting(false); }} aria-label="Open Claudi assistant">
