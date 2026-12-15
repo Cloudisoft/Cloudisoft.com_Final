@@ -1452,3 +1452,116 @@ html.christmas-active .christmas-garlands .garland-bulb {
   html.christmas-active .christmas-garlands .garland-sway,
   html.christmas-active .christmas-garlands .garland-bulb { animation:none; }
 }
+
+/* Adapt the supplied animated-scene HTML into the homepage hero background. */
+html.christmas-active .christmas-hero-reference {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#070923;
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-scene {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(4,5,25,.68) 0%,rgba(5,7,31,.38) 47%,rgba(5,7,27,.23) 100%),
+    linear-gradient(180deg,rgba(4,5,22,.12) 0%,rgba(6,8,30,.02) 48%,rgba(4,8,26,.48) 100%),
+    url("/Magical%20Christmas%20Winter%20Wonderland%20Gateway.png") center 52% / cover no-repeat;
+  transform-origin:60% 65%;
+  animation:christmas-scene-drift 40s ease-in-out infinite alternate;
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-scene::before {
+  content:"";
+  position:absolute;
+  inset:-12%;
+  background:
+    radial-gradient(ellipse at 20% 10%,rgba(156,77,255,.27),transparent 31%),
+    radial-gradient(ellipse at 42% 15%,rgba(51,230,200,.22),transparent 25%),
+    radial-gradient(ellipse at 76% 5%,rgba(143,168,255,.25),transparent 23%),
+    radial-gradient(ellipse at 15% 72%,rgba(255,178,77,.2),transparent 18%),
+    radial-gradient(ellipse at 88% 66%,rgba(255,190,90,.2),transparent 18%);
+  mix-blend-mode:screen;
+  filter:blur(22px);
+  animation:christmas-aurora-breathe 14s ease-in-out infinite alternate;
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-scene::after {
+  content:"";
+  position:absolute;
+  width:clamp(85px,11vw,170px);
+  aspect-ratio:1;
+  top:5%;
+  right:13%;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(237,241,255,.9) 0 12%,rgba(165,185,255,.32) 35%,transparent 72%);
+  box-shadow:0 0 48px 12px rgba(162,183,255,.14);
+  animation:christmas-moon-pulse 6s ease-in-out infinite;
+}
+html.christmas-active .christmas-hero-reference .christmas-aurora {
+  position:absolute;
+  inset:0 0 24%;
+  z-index:1;
+  pointer-events:none;
+  opacity:.5;
+  filter:blur(34px);
+  mix-blend-mode:screen;
+  background:linear-gradient(110deg,transparent 5%,rgba(93,65,255,.2) 24%,rgba(56,229,206,.27) 42%,rgba(175,76,255,.2) 59%,transparent 83%);
+  animation:christmas-aurora-wave 17s ease-in-out infinite alternate;
+}
+html.christmas-active .christmas-hero-reference .christmas-snow-ground {
+  position:absolute;
+  z-index:1;
+  bottom:-6%;
+  left:-5%;
+  width:110%;
+  height:18%;
+  border-radius:50% 50% 0 0;
+  background:linear-gradient(180deg,rgba(240,247,255,.24),rgba(192,216,255,.12) 25%,transparent 78%);
+  filter:blur(16px);
+  pointer-events:none;
+}
+html.christmas-active .christmas-hero-reference > .section {
+  position:relative;
+  z-index:5;
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-message h1,
+html.christmas-active .christmas-hero-reference .christmas-hero-message > p {
+  text-shadow:0 2px 18px rgba(2,4,20,.75);
+}
+html.christmas-active .christmas-hero-reference .christmas-demo-card {
+  background:rgba(10,9,39,.78);
+  border-color:rgba(255,205,132,.58);
+  backdrop-filter:blur(15px);
+}
+@keyframes christmas-scene-drift {
+  from { transform:scale(1) translate3d(0,0,0); }
+  to { transform:scale(1.055) translate3d(-.5%,-.4%,0); }
+}
+@keyframes christmas-aurora-breathe {
+  from { transform:translate3d(-2%,0,0) scale(.96); opacity:.55; }
+  to { transform:translate3d(2%,2%,0) scale(1.06); opacity:1; }
+}
+@keyframes christmas-moon-pulse {
+  0%,100% { transform:scale(.96); opacity:.72; }
+  50% { transform:scale(1.08); opacity:1; }
+}
+@keyframes christmas-aurora-wave {
+  from { transform:translateX(-2%) skewY(-2deg); opacity:.28; }
+  to { transform:translateX(3%) skewY(2deg); opacity:.62; }
+}
+@media(max-width:700px) {
+ html.christmas-active .christmas-hero-reference .christmas-hero-scene {
+  background-position:58% center;
+ }
+ html.christmas-active .christmas-hero-reference .christmas-hero-scene::after {
+  right:8%;top:9%;width:76px;
+ }
+}
+@media(prefers-reduced-motion:reduce) {
+ html.christmas-active .christmas-hero-reference .christmas-hero-scene,
+ html.christmas-active .christmas-hero-reference .christmas-hero-scene::before,
+ html.christmas-active .christmas-hero-reference .christmas-hero-scene::after,
+ html.christmas-active .christmas-hero-reference .christmas-aurora { animation:none; }
+}
