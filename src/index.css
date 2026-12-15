@@ -2182,3 +2182,19 @@ html.christmas-active .christmas-logo-mark .christmas-logo-hat::after {
 @media (max-width: 760px) {
   .christmas-hero-offer-overlay { margin-top: 22px; }
 }
+
+
+/* Lower the offer panel so it clears the hero copy and demo card. */
+.christmas-hero-offer-overlay {
+  margin-top: 52px !important;
+  padding-bottom: 24px;
+}
+.christmas-hero-reference {
+  padding-bottom: 2rem !important;
+}
+@media (max-width: 760px) {
+  .christmas-hero-offer-overlay {
+    margin-top: 38px !important;
+    padding-bottom: 18px;
+  }
+}
