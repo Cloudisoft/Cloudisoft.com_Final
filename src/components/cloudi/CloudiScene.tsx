@@ -3,7 +3,7 @@ import { Float, RoundedBox, useGLTF } from "@react-three/drei";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
-function CloudCharacter({noticed,talking}:{noticed:boolean;talking:boolean}) {
+function CloudCharacter({noticed,talking,waving,activity}:{noticed:boolean;talking:boolean;waving:boolean;activity:string}) {
   const group = useRef<THREE.Group>(null);
   const { scene } = useGLTF("/cloudi-headphones-final.glb");
   const model = useMemo(() => scene.clone(true), [scene]);
@@ -24,7 +24,7 @@ function CloudCharacter({noticed,talking}:{noticed:boolean;talking:boolean}) {
       const targetY = noticed ? 1.55 : 1.28;
       group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, noticed ? 3.2 : 1.7, delta);
       group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, noticed ? 0.13 : Math.sin(t * 0.34) * 0.045, 2.2, delta);
-      group.current.rotation.z = Math.sin(t * 0.55) * 0.018;
+      const gesture = waving ? Math.sin(t * 12) * 0.16 : activity.toLowerCase().includes("workout") ? Math.sin(t * 4) * 0.045 : activity.toLowerCase().includes("sleep") ? Math.sin(t * 0.45) * 0.018 : 0;\n      group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, gesture + Math.sin(t * 0.55) * 0.018, waving ? 7 : 2, delta);\n      if (waving) group.current.rotation.y = Math.sin(t * 7) * 0.22;
     }
     const blink = Math.sin(t * 0.72 + 1.1) > 0.985 ? 0.12 : 1;
     if (parts.leftEye) parts.leftEye.scale.y = eyeBase[0] * blink;
@@ -97,13 +97,13 @@ function RoomScene({room}:{room:string}) {
     <pointLight position={[1.7,1.8,-1.2]} color="#9b68ed" intensity={0.75} distance={4}/>
   </group>;
 }
-export default function CloudiScene({active,room,noticed,talking=false}:{active:boolean;room:string;noticed:boolean;talking?:boolean}) {
+export default function CloudiScene({active,room,activity,noticed,talking=false,waving=false}:{active:boolean;room:string;activity:string;noticed:boolean;talking?:boolean;waving?:boolean}) {
   return <Canvas shadows dpr={[1,1.35]} frameloop={active?"always":"never"} camera={{position:[0,1.65,5.4],fov:37}}>
     <color attach="background" args={["#10091c"]}/>
     <fog attach="fog" args={["#10091c",5.5,10]}/>
     <ambientLight intensity={1.05}/>
     <directionalLight position={[-3,5,4]} intensity={2.1} color="#fff1d2" castShadow shadow-mapSize={[512,512]}/>
     <RoomScene room={room}/>
-    <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.08}><CloudCharacter noticed={noticed} talking={talking}/></Float>
+    <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.08}><CloudCharacter noticed={noticed} talking={talking} waving={waving} activity={activity}/></Float>
   </Canvas>;
 }
