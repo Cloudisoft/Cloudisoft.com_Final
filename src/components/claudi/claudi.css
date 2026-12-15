@@ -2,3 +2,12 @@
 .claudi-dock{animation:claudi-dock-enter .75s cubic-bezier(.18,.8,.24,1) both}
 @keyframes claudi-dock-enter{from{opacity:0;transform:translate3d(0,24px,0) scale(.96)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.claudi-dock{animation:none}}
+
+/* Cloudi Claude chat composer */
+.claudi-chat-thread { display:flex; flex-direction:column; gap:8px; max-height:220px; overflow:auto; }
+.claudi-message-user { align-self:flex-end; max-width:90%; }
+.claudi-message-assistant { align-self:flex-start; max-width:95%; white-space:pre-wrap; }
+.claudi-chat-form { display:flex; gap:8px; margin-top:12px; }
+.claudi-chat-form input { flex:1; min-width:0; border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:11px 12px; color:inherit; background:rgba(255,255,255,.07); }
+.claudi-chat-form button { border:0; border-radius:12px; padding:0 15px; color:#1b1230; background:linear-gradient(100deg,#ff9b43,#ffd36a); font-weight:700; cursor:pointer; }
+.claudi-chat-form button:disabled { opacity:.55; cursor:not-allowed; }
