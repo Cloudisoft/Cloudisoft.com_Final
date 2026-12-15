@@ -134,7 +134,30 @@ function send(req, res, status, found, urlPath) {
   fs.createReadStream(found.file).pipe(res);
 }
 
+// Cloudi AI endpoint. Anthropic credentials are never exposed to the browser.
+const cloudiSystem = "You are Cloudi, Cloudisoft's friendly AI assistant. Help visitors understand the company and services. Be concise and helpful. Use only these published starting prices in USD: websites $200, automations $750, AI voice agents $1,000, cloud/security/compliance $1,500. CRM is scope-quoted. Never invent discounts, timelines, guarantees or capabilities. Products: CloudiVoice AI phone agents; ApplyFlux resume/job matching; Vyomira Vedic Kundli. Prices are starting prices, final quotes depend on scope. Human contact: connect@cloudisoft.com, https://wa.me/916359982596, /contact. Do not claim to have created leads or contacted staff.";
+function cloudiJson(res, status, data) { const body = JSON.stringify(data); res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) }); res.end(body); }
+async function cloudiChat(req, res) {
+  if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
+  if (!process.env.ANTHROPIC_API_KEY) return cloudiJson(res, 503, { error: 'Cloudi chat is temporarily unavailable. Please contact our team.' });
+  try {
+    let raw = ''; for await (const chunk of req) { raw += chunk; if (Buffer.byteLength(raw) > 12000) return cloudiJson(res, 413, { error: 'Message too large.' }); }
+    const input = JSON.parse(raw || '{}');
+    if (typeof input.message !== 'string' || !input.message.trim() || input.message.length > 2000) return cloudiJson(res, 400, { error: 'Please enter a message up to 2,000 characters.' });
+    const history = Array.isArray(input.history) ? input.history.slice(-8).filter(m => m && ['user','assistant'].includes(m.role) && typeof m.content === 'string' && m.content.length <= 2000).map(m => ({ role: m.role, content: m.content })) : [];
+    const messages = [...history, { role: 'user', content: input.message.trim() }];
+    const normalized = []; for (const m of messages) { if (normalized.length && normalized[normalized.length - 1].role === m.role) normalized[normalized.length - 1].content += '\n' + m.content; else normalized.push({ ...m }); }
+    const response = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: 600, system: cloudiSystem, messages: normalized }), signal: AbortSignal.timeout(25000) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) { console.error('Cloudi provider error', response.status); return cloudiJson(res, 502, { error: 'Cloudi could not reach its AI service. Please try again.' }); }
+    const reply = Array.isArray(result.content) ? result.content.filter(c => c.type === 'text').map(c => c.text).join('\n').trim() : '';
+    if (!reply) return cloudiJson(res, 502, { error: 'Cloudi could not prepare a reply. Please try again.' });
+    return cloudiJson(res, 200, { reply });
+  } catch (error) { console.error('Cloudi chat error', error?.name || 'unknown'); return cloudiJson(res, 400, { error: 'Could not process your message. Please try again.' }); }
+}
+
 const server = http.createServer((req, res) => {
+  if (new URL(req.url || '/', 'http://local').pathname === '/api/cloudi/chat') return cloudiChat(req, res);
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" });
     return res.end();
