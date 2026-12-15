@@ -122,7 +122,7 @@ export default function CloudiWidget() {
         {!open && showGreeting && !goodbye && (
           <div className="cloudi-greeting" role="status">
             <span className="cloudi-greeting-dot" />
-            <span>Hi! I'm Cloudi — welcome to Cloudisoft!</span>
+            <span>Hi! I'm Cloudi. Welcome to Cloudisoft! How can I help you today?</span>
             <button onClick={() => setShowGreeting(false)} aria-label="Dismiss greeting">×</button>
           </div>
         )}
