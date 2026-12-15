@@ -36,7 +36,7 @@ export default function Hero() {
             </div>
           </div>
           <div className="christmas-hero-demo-wrap">
-            <div className="christmas-demo-labels"><span>● Websites <b>$200+</b></span><span>✦ AI voice <b>24/7</b></span></div>
+            <div className="christmas-demo-labels"><span>● Websites <del>$200</del> <b>$69</b></span><span>✦ AI voice <b>24/7</b></span></div>
             <div id="demo" className="christmas-demo-card"><VoiceDemo /></div>
             <div className="christmas-demo-note">Your AI team, ready when your customers need you.</div>
           </div>
