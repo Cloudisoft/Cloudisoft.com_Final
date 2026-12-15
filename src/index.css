@@ -797,3 +797,40 @@ details[open] .faq-icon { transform: rotate(45deg); }
 @media (prefers-reduced-motion: reduce) {
   .christmas-gift-scene { animation: none !important; }
 }
+
+/* Use the uploaded high-detail Santa sleigh artwork for the campaign fly-by. */
+.santa-flight {
+  width: clamp(290px, 39vw, 520px);
+  height: clamp(112px, 18vw, 210px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+.santa-flight .santa-sleigh-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  overflow: visible;
+  filter: drop-shadow(0 8px 12px rgba(3, 5, 24, .55)) drop-shadow(0 0 17px rgba(255, 193, 93, .34));
+  animation: santa-art-rock 3.8s ease-in-out infinite;
+  transform-origin: 50% 55%;
+}
+.santa-flight .sleigh-sparkles {
+  position: absolute;
+  width: 48%;
+  height: 2px;
+  right: 68%;
+  top: 58%;
+  background: linear-gradient(90deg, transparent, rgba(255,205,113,.05), rgba(255,226,157,.75), transparent);
+  filter: blur(2px);
+  animation: trail-glimmer 1.4s ease-in-out infinite alternate;
+}
+@keyframes santa-art-rock {
+  0%,100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+@media (max-width: 640px) {
+  .santa-flight { width: 255px; height: 112px; top: 108px; }
+}
