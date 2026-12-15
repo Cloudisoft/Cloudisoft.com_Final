@@ -25,7 +25,8 @@ export default function Hero() {
   };
 
   return (
-    <section id="home" className="relative isolate overflow-hidden pt-32 sm:pt-36 lg:pt-40">
+    <section id="home" className="christmas-hero relative isolate overflow-hidden pt-32 sm:pt-36 lg:pt-40">
+      <div className="christmas-hero-village" aria-hidden="true"><span className="christmas-snowman">⛄</span><span className="christmas-tree christmas-tree-left">🎄</span><span className="christmas-tree christmas-tree-right">🎄</span><span className="christmas-moon">✦</span></div>
       {/* atmosphere */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div data-parallax="0.25" className="absolute inset-0">
