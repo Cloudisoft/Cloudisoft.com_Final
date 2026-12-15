@@ -2,7 +2,7 @@
 var st=document.getElementById('stage'),fx=document.getElementById('fx'),sn=document.getElementById('snow'),
 fc=fx.getContext('2d'),sc=sn.getContext('2d'),sl=document.getElementById('sleigh'),sw,sh,
 RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function rs(){sw=st.clientWidth;sh=st.clientHeight;fx.width=sn.width=sw;fx.height=sn.height=sh}rs();addEventListener('resize',rs);
+function rs(){var dpr=Math.min(window.devicePixelRatio||1,2);sw=st.clientWidth;sh=st.clientHeight;[fx,sn].forEach(function(c){c.width=Math.round(sw*dpr);c.height=Math.round(sh*dpr);c.style.width=sw+'px';c.style.height=sh+'px';c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)})}rs();addEventListener('resize',rs);
 /* twinkling lights (positions in % of the picture) */
 var G=document.getElementById('glows'),L=[];
 function line(x1,y1,x2,y2,n,c){for(var i=0;i<n;i++){var u=i/(n-1);L.push([x1+(x2-x1)*u,y1+(y2-y1)*u+Math.sin(u*6)*.4,c])}}
