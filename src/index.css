@@ -961,3 +961,27 @@ details[open] .faq-icon { transform: rotate(45deg); }
   .christmas-active .christmas-snowman, .christmas-active .christmas-tree, .christmas-active .christmas-moon,
   .christmas-offer-card { animation:none; transition:none; }
 }
+
+/* Warm hanging lights along the existing navigation, like the supplied reference. */
+@media (min-width: 761px) {
+  .christmas-active header::after {
+    content:"";
+    position:absolute;
+    left:0; right:0; top:0; height:9px;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 3% 6px,#ffd77a 0 2px,transparent 5px),
+      radial-gradient(circle at 11% 5px,#ff9f45 0 2px,transparent 5px),
+      radial-gradient(circle at 20% 7px,#fff0b4 0 2px,transparent 5px),
+      radial-gradient(circle at 31% 5px,#ffb45c 0 2px,transparent 5px),
+      radial-gradient(circle at 43% 7px,#ffe6a0 0 2px,transparent 5px),
+      radial-gradient(circle at 56% 5px,#ffb45c 0 2px,transparent 5px),
+      radial-gradient(circle at 68% 7px,#fff0b4 0 2px,transparent 5px),
+      radial-gradient(circle at 80% 5px,#ffb45c 0 2px,transparent 5px),
+      radial-gradient(circle at 93% 7px,#ffd77a 0 2px,transparent 5px);
+    filter:drop-shadow(0 0 5px rgba(255,190,93,.9));
+    animation: festive-lights 2.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes festive-lights { from { opacity:.58; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .christmas-active header::after { animation:none; } }
