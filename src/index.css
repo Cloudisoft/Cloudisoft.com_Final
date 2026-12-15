@@ -1996,3 +1996,26 @@ html.christmas-active .christmas-logo-hat::after {
     height:88px !important;max-height:88px !important;
   }
 }
+
+
+/* Make the supplied standalone HTML scene the unconditional hero background.
+   This avoids depending on the campaign date class to reveal the iframe. */
+.christmas-hero-reference {position:relative;isolation:isolate;overflow:hidden}
+.christmas-hero-reference .christmas-hero-scene {
+  position:absolute !important;inset:0 !important;z-index:0 !important;
+  display:block !important;overflow:hidden !important;pointer-events:none !important;
+  background:#05041a !important;
+}
+.christmas-hero-reference .christmas-hero-html-scene {
+  position:absolute !important;inset:0 !important;display:block !important;
+  width:100% !important;height:100% !important;min-height:100% !important;
+  max-width:none !important;border:0 !important;opacity:1 !important;
+  visibility:visible !important;pointer-events:none !important;
+}
+.christmas-hero-reference > .section {position:relative;z-index:5}
+@media(max-width:700px) {
+  .christmas-hero-reference .christmas-hero-scene {inset:0 !important}
+  .christmas-hero-reference .christmas-hero-html-scene {
+    left:0 !important;top:0 !important;width:100% !important;height:100% !important;
+  }
+}
