@@ -31,6 +31,24 @@ function Countdown({ now, target, label }: { now: number; target: number; label:
 function ChristmasMotion() {
   return (
     <div className="christmas-motion" aria-hidden="true">
+      <div className="christmas-garlands">
+        <svg viewBox="0 0 1440 150" preserveAspectRatio="none" role="presentation">
+          <defs>
+            <linearGradient id="garlandPine" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#17472f"/><stop offset=".5" stopColor="#2c7045"/><stop offset="1" stopColor="#123b2b"/>
+            </linearGradient>
+            <filter id="garlandGlow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g className="garland-sway">
+            <path d="M-20 -8 C145 5 170 115 340 112 C465 110 485 12 650 4 C815 -4 825 112 990 112 C1155 112 1180 4 1460 -8" fill="none" stroke="#0a2119" strokeWidth="15" opacity=".65"/>
+            <path d="M-20 -8 C145 5 170 115 340 112 C465 110 485 12 650 4 C815 -4 825 112 990 112 C1155 112 1180 4 1460 -8" fill="none" stroke="url(#garlandPine)" strokeWidth="10" strokeLinecap="round"/>
+            <path d="M-20 -8 C145 5 170 115 340 112 C465 110 485 12 650 4 C815 -4 825 112 990 112 C1155 112 1180 4 1460 -8" fill="none" stroke="#d5b56b" strokeWidth="1.5" strokeDasharray="2 11" opacity=".9"/>
+            {[[28,0],[72,22],[118,49],[165,76],[215,96],[268,109],[325,113],[382,100],[432,73],[480,38],[530,12],[585,3],[650,5],[712,24],[770,58],[825,91],[880,108],[940,113],[1000,108],[1060,84],[1110,50],[1160,17],[1210,0],[1270,-4],[1330,-5],[1390,-7]].map(([x,y],i)=> <g key={i} className="garland-bulb" style={{"--bulb-delay":`${(i%7)*.31}s`} as React.CSSProperties}><path d={`M ${x} ${y} l 0 7`} stroke="#c8a66b" strokeWidth="2"/><circle cx={x} cy={y+11} r={i%4===0?5:3.5} fill={i%3===0?"#ffdf8a":i%3===1?"#f5a34b":"#e8f0b0"} /></g>)}
+          </g>
+        </svg>
+      </div>
       <div className="christmas-sky-snow">
         {Array.from({ length: 34 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--size": `${2 + (i % 4)}px`, "--fall": `${8 + (i % 9)}s`, "--delay": `-${(i * 1.7) % 16}s`, "--sway": `${(i % 2 ? 1 : -1) * (12 + i % 20)}px` } as React.CSSProperties} />)}
       </div>
