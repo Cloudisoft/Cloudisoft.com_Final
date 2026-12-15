@@ -437,7 +437,7 @@ details[open] .faq-icon { transform: rotate(45deg); }
 .christmas-campaign {
   position: relative;
   z-index: 30;
-  margin-top: 68px;
+  margin-top: 0;
   overflow: hidden;
   border-bottom: 1px solid rgba(255, 210, 145, .2);
   color: #fff8ed;
@@ -2164,3 +2164,21 @@ html.christmas-active .christmas-logo-mark .christmas-logo-hat::after {
   text-decoration-thickness: 1.5px;
 }
 .christmas-hero-demo-wrap .christmas-demo-labels b { color: #ffe18b; }
+
+
+/* Keep the festive offer panel attached to the hero background. */
+.christmas-hero-offer-overlay {
+  position: relative;
+  z-index: 12;
+  width: 100%;
+  margin-top: 28px;
+}
+.christmas-hero-offer-overlay .christmas-campaign {
+  margin-top: 0;
+  border-top: 1px solid rgba(255, 210, 145, .16);
+  background: rgba(10, 7, 27, .72);
+  backdrop-filter: blur(12px);
+}
+@media (max-width: 760px) {
+  .christmas-hero-offer-overlay { margin-top: 22px; }
+}
