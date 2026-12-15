@@ -1757,3 +1757,40 @@ html.christmas-active .christmas-hero-reference .christmas-hero-scene::after {
 @media(max-width:640px) {
  html.christmas-active .christmas-hero-html-scene { width:150%;max-width:none;left:-25%; }
 }
+
+
+/* Final stacking/viewport correction: show the original HTML scene as the
+   actual full-bleed hero background, not the older CSS winter illustration. */
+html.christmas-active .christmas-hero-reference .christmas-hero-scene {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:0 !important;
+  display:block !important;
+  overflow:hidden !important;
+  background:#05041a !important;
+  animation:none !important;
+  transform:none !important;
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-scene::before,
+html.christmas-active .christmas-hero-reference .christmas-hero-scene::after {
+  content:none !important;
+  display:none !important;
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-html-scene {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:1 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  min-height:100% !important;
+  border:0 !important;
+  opacity:1 !important;
+  visibility:visible !important;
+  background:#05041a !important;
+  pointer-events:none !important;
+}
+html.christmas-active .christmas-hero-reference > .section {
+  position:relative;
+  z-index:5;
+}
