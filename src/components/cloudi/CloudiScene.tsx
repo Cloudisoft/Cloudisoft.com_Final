@@ -1,0 +1,114 @@
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Float, RoundedBox, useGLTF } from "@react-three/drei";
+import { useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+
+function CloudCharacter({noticed,talking,waving,activity}:{noticed:boolean;talking:boolean;waving:boolean;activity:string}) {
+  const group = useRef<THREE.Group>(null);
+  const { scene } = useGLTF("/cloudi-headphones-final.glb");
+  const model = useMemo(() => scene.clone(true), [scene]);
+  const parts = useMemo(() => ({
+    leftEye: model.getObjectByName("eyering-1") as THREE.Mesh | undefined,
+    rightEye: model.getObjectByName("eyering1") as THREE.Mesh | undefined,
+    leftPupil: model.getObjectByName("pupil-1") as THREE.Mesh | undefined,
+    rightPupil: model.getObjectByName("pupil1") as THREE.Mesh | undefined,
+    smile: model.getObjectByName("smile") as THREE.Mesh | undefined,
+    mouth: model.getObjectByName("mouth") as THREE.Mesh | undefined,
+    tongue: model.getObjectByName("tongue") as THREE.Mesh | undefined,
+  }), [model]);
+
+  const eyeBase = useMemo(() => [parts.leftEye?.scale.y ?? 1, parts.rightEye?.scale.y ?? 1], [parts]);
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime;
+    if (group.current) {
+      const targetY = noticed ? 1.55 : 1.28;
+      group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, noticed ? 3.2 : 1.7, delta);
+      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, noticed ? 0.13 : Math.sin(t * 0.34) * 0.045, 2.2, delta);
+      const gesture = waving ? Math.sin(t * 12) * 0.16 : activity.toLowerCase().includes("workout") ? Math.sin(t * 4) * 0.045 : activity.toLowerCase().includes("sleep") ? Math.sin(t * 0.45) * 0.018 : 0;
+      group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, gesture + Math.sin(t * 0.55) * 0.018, waving ? 7 : 2, delta);
+      if (waving) group.current.rotation.y = Math.sin(t * 7) * 0.22;
+    }
+    const blink = Math.sin(t * 0.72 + 1.1) > 0.985 ? 0.12 : 1;
+    if (parts.leftEye) parts.leftEye.scale.y = eyeBase[0] * blink;
+    if (parts.rightEye) parts.rightEye.scale.y = eyeBase[1] * blink;
+    if (parts.leftPupil) parts.leftPupil.visible = blink > 0.5;
+    if (parts.rightPupil) parts.rightPupil.visible = blink > 0.5;
+    const mouthOpen = talking && Math.sin(t * 8.5) > 0.15;
+    if (parts.mouth) parts.mouth.visible = mouthOpen;
+    if (parts.tongue) parts.tongue.visible = mouthOpen && Math.sin(t * 8.5) > 0.8;
+    if (parts.smile) parts.smile.visible = !mouthOpen;
+  });
+
+  return <group ref={group} scale={1.28} position={[0,1.28,0]}>
+    <primitive object={model} />
+  </group>;
+}
+useGLTF.preload("/cloudi-headphones-final.glb");
+
+function Sofa({position=[0,0,-0.75]}:{position?:[number,number,number]}) {
+  return <group position={position}>
+    <RoundedBox args={[2.15,0.45,0.72]} radius={0.13} position={[0,0.35,0]}><meshStandardMaterial color="#554064" roughness={0.92}/></RoundedBox>
+    <RoundedBox args={[2.15,0.9,0.25]} radius={0.12} position={[0,0.75,-0.25]}><meshStandardMaterial color="#674c79" roughness={0.92}/></RoundedBox>
+    {[-0.85,0.85].map(x=><RoundedBox key={x} args={[0.35,0.58,0.72]} radius={0.13} position={[x,0.55,0]}><meshStandardMaterial color="#765b89" roughness={0.94}/></RoundedBox>)}
+  </group>;
+}
+function Bed() {
+  return <group position={[0,0,-0.8]}>
+    <RoundedBox args={[2.3,0.32,1.25]} radius={0.08} position={[0,0.22,0]}><meshStandardMaterial color="#785b4d" roughness={0.9}/></RoundedBox>
+    <RoundedBox args={[2.2,0.18,1.18]} radius={0.09} position={[0,0.43,0.02]}><meshStandardMaterial color="#e6d8cc" roughness={1}/></RoundedBox>
+    {[-0.65,0.65].map(x=><RoundedBox key={x} args={[0.75,0.12,0.42]} radius={0.08} position={[x,0.57,-0.35]}><meshStandardMaterial color="#f8eee4" roughness={1}/></RoundedBox>)}
+  </group>;
+}
+function Desk() {
+  return <group position={[0,0,-0.82]}>
+    <RoundedBox args={[2.4,0.13,0.72]} radius={0.05} position={[0,0.8,0]}><meshStandardMaterial color="#8b6040" roughness={0.58}/></RoundedBox>
+    {[-0.95,0.95].map(x=><mesh key={x} position={[x,0.38,0]}><boxGeometry args={[0.08,0.75,0.08]}/><meshStandardMaterial color="#5d3c2d"/></mesh>)}
+    {[-0.58,0.58].map(x=><group key={x} position={[x,1.18,-0.2]}><RoundedBox args={[0.76,0.52,0.055]} radius={0.04}><meshStandardMaterial color="#1c1a2b" metalness={0.5}/></RoundedBox><mesh position={[0,0,0.032]}><planeGeometry args={[0.67,0.42]}/><meshBasicMaterial color="#4d4d76"/></mesh></group>)}
+    <mesh position={[0,1.02,0.13]}><cylinderGeometry args={[0.12,0.12,0.08,24]}/><meshStandardMaterial color="#e5b56d" metalness={0.4}/></mesh>
+  </group>;
+}
+function Table() {
+  return <group position={[0,0,-0.65]}>
+    <RoundedBox args={[1.65,0.12,0.85]} radius={0.08} position={[0,0.72,0]}><meshStandardMaterial color="#98633f" roughness={0.58}/></RoundedBox>
+    {[-0.65,0.65].map(x=><mesh key={x} position={[x,0.36,0]}><boxGeometry args={[0.07,0.68,0.07]}/><meshStandardMaterial color="#68432e"/></mesh>)}
+    <mesh position={[0,0.86,0]}><cylinderGeometry args={[0.1,0.1,0.12,24]}/><meshStandardMaterial color="#f0dfca" roughness={0.2}/></mesh>
+  </group>;
+}
+function Plant({position=[1.55,0,-1.15]}:{position?:[number,number,number]}) {
+  return <group position={position}>
+    <mesh position={[0,0.18,0]}><cylinderGeometry args={[0.13,0.18,0.36,20]}/><meshStandardMaterial color="#a66e48" roughness={0.92}/></mesh>
+    {[0,1,2,3].map(i=><mesh key={i} position={[Math.sin(i*1.57)*0.13,0.53+((i%2)*0.1),Math.cos(i*1.57)*0.13]} scale={[0.18,0.29,0.1]} rotation={[0,0,(i-1.5)*0.28]}><sphereGeometry args={[1,16,12]}/><meshStandardMaterial color="#477e5a" roughness={0.95}/></mesh>)}
+  </group>;
+}
+function Garden() {
+  return <group>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.04,0]}><circleGeometry args={[2.8,48]}/><meshStandardMaterial color="#244b3a" roughness={1}/></mesh>
+    <Sofa position={[0,0,-0.7]}/>
+    {[[-1.6,0,-1.2],[1.65,0,-1.1],[-1.7,0,0.9],[1.7,0,0.8]].map((p,i)=><Plant key={i} position={p as [number,number,number]}/>)}
+    {Array.from({length:8},(_,i)=><mesh key={i} position={[-1.8+i*0.52,1.8,-1.7]}><sphereGeometry args={[0.045,12,12]}/><meshStandardMaterial color="#ffd36a" emissive="#ffb13b" emissiveIntensity={2}/></mesh>)}
+  </group>;
+}
+function RoomScene({room}:{room:string}) {
+  const name=room.toLowerCase();
+  const roomGroup=useRef<THREE.Group>(null);
+  useEffect(()=>{ if(roomGroup.current) roomGroup.current.scale.setScalar(0.94); },[room]);
+  useFrame((_,delta)=>{ if(roomGroup.current){ const next=THREE.MathUtils.damp(roomGroup.current.scale.x,1,3.8,delta); roomGroup.current.scale.setScalar(next); } });
+  return <group ref={roomGroup}>
+    <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.08,0]}><planeGeometry args={[6,5]}/><meshStandardMaterial color={name.includes("garden")?"#1c4938":"#30243c"} roughness={0.92}/></mesh>
+    <mesh position={[0,1.55,-1.95]}><boxGeometry args={[5.8,3.2,0.12]}/><meshStandardMaterial color={name.includes("garden")?"#172c2b":"#20162f"} roughness={0.95}/></mesh>
+    {name.includes("office")?<Desk/>:name.includes("bedroom")?<Bed/>:name.includes("fitness")?<group><RoundedBox args={[2.4,0.08,1.25]} radius={0.06} position={[0,0.04,-0.7]}><meshStandardMaterial color="#68516e"/></RoundedBox><mesh position={[0,0.2,-0.7]}><cylinderGeometry args={[0.07,0.07,0.3,20]}/><meshStandardMaterial color="#b4a6a2"/></mesh></group>:name.includes("coffee")?<group><Table/><Plant position={[1.5,0,-1]}/><mesh position={[0.35,0.91,0.08]}><cylinderGeometry args={[0.1,0.1,0.16,24]}/><meshStandardMaterial color="#f1e3d0"/></mesh></group>:name.includes("dining")?<Table/>:name.includes("garden")?<Garden/>:<Sofa/>}
+    {!name.includes("garden")&&<Plant/>}
+    <pointLight position={[-1.5,2.6,0.7]} color={name.includes("garden")?"#79c58a":"#ffb34f"} intensity={1.65} distance={6}/>
+    <pointLight position={[1.7,1.8,-1.2]} color="#9b68ed" intensity={0.75} distance={4}/>
+  </group>;
+}
+export default function CloudiScene({active,room,activity,noticed,talking=false,waving=false}:{active:boolean;room:string;activity:string;noticed:boolean;talking?:boolean;waving?:boolean}) {
+  return <Canvas shadows dpr={[1,1.35]} frameloop={active?"always":"never"} camera={{position:[0,1.65,5.4],fov:37}}>
+    <color attach="background" args={["#10091c"]}/>
+    <fog attach="fog" args={["#10091c",5.5,10]}/>
+    <ambientLight intensity={1.05}/>
+    <directionalLight position={[-3,5,4]} intensity={2.1} color="#fff1d2" castShadow shadow-mapSize={[512,512]}/>
+    <RoomScene room={room}/>
+    <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.08}><CloudCharacter noticed={noticed} talking={talking} waving={waving} activity={activity}/></Float>
+  </Canvas>;
+}

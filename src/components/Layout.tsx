@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppFloat from "./WhatsAppFloat";
+import CloudiWidget from "./cloudi/CloudiWidget";
 import Ambient from "./Ambient";
 import ChristmasCampaign from "./ChristmasCampaign";
 import useScrollFx from "../hooks/useScrollFx";
@@ -41,6 +42,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main id="main" className="relative">{children}</main>
       <Footer />
       <WhatsAppFloat />
+      <CloudiWidget />
     </div>
   );
 }

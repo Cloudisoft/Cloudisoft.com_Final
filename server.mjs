@@ -6,6 +6,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import net from "node:net";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "dist");
@@ -134,7 +135,78 @@ function send(req, res, status, found, urlPath) {
   fs.createReadStream(found.file).pipe(res);
 }
 
+// Cloudi AI endpoint. Anthropic credentials are never exposed to the browser.
+const cloudiRateLimits = new Map();
+const cloudiSystem = "You are Cloudi, Cloudisoft's friendly AI assistant. Help visitors understand the company and services. Be concise and helpful. Use only these published starting prices in USD: websites $200, automations $750, AI voice agents $1,000, cloud/security/compliance $1,500. CRM is scope-quoted. Never invent discounts, timelines, guarantees or capabilities. Products: CloudiVoice AI phone agents; ApplyFlux resume/job matching; Vyomira Vedic Kundli. Prices are starting prices, final quotes depend on scope. Human contact: connect@cloudisoft.com, https://wa.me/916359982596, /contact. Do not claim to have created leads or contacted staff.";
+function cloudiJson(res, status, data) { const body = JSON.stringify(data); res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) }); res.end(body); }
+async function cloudiChat(req, res) {
+  if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
+  if (!process.env.ANTHROPIC_API_KEY) return cloudiJson(res, 503, { error: 'Cloudi chat is temporarily unavailable. Please contact our team.' });
+  // Railway's proxy appends the connecting client address to X-Forwarded-For.
+  // Use the right-most valid address, never the client-controlled left-most entry.
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(value => value.trim());
+  const proxyClientIp = [...forwarded].reverse().find(value => net.isIP(value));
+  const clientIp = proxyClientIp || String(req.socket.remoteAddress || 'unknown');
+  const tick = Date.now();
+  // Bound the in-memory limiter so unique addresses cannot grow it forever.
+  if (cloudiRateLimits.size > 5000) {
+    for (const [ip, entry] of cloudiRateLimits) {
+      if (tick - entry.start >= 60000) cloudiRateLimits.delete(ip);
+    }
+    while (cloudiRateLimits.size > 5000) cloudiRateLimits.delete(cloudiRateLimits.keys().next().value);
+  }
+  const rate = cloudiRateLimits.get(clientIp);
+  if (!rate || tick - rate.start >= 60000) cloudiRateLimits.set(clientIp, { start: tick, count: 1 });
+  else if (rate.count >= 15) return cloudiJson(res, 429, { error: 'Please wait a moment before sending another message.' });
+  else rate.count++;
+  try {
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    if (!contentType.includes('application/json')) return cloudiJson(res, 415, { error: 'Send chat messages as JSON.' });
+    let raw = ''; for await (const chunk of req) { raw += chunk; if (Buffer.byteLength(raw) > 12000) return cloudiJson(res, 413, { error: 'Message too large.' }); }
+    const input = JSON.parse(raw || '{}');
+    if (typeof input.message !== 'string' || !input.message.trim() || input.message.length > 2000) return cloudiJson(res, 400, { error: 'Please enter a message up to 2,000 characters.' });
+    const history = Array.isArray(input.history) ? input.history.slice(-8).filter(m => m && ['user','assistant'].includes(m.role) && typeof m.content === 'string' && m.content.length <= 2000).map(m => ({ role: m.role, content: m.content })) : [];
+    const messages = [...history, { role: 'user', content: input.message.trim() }];
+    const normalized = []; for (const m of messages) { if (normalized.length && normalized[normalized.length - 1].role === m.role) normalized[normalized.length - 1].content += '\n' + m.content; else normalized.push({ ...m }); }
+    const response = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify({ model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5', max_tokens: 600, system: cloudiSystem, messages: normalized }), signal: AbortSignal.timeout(25000) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) { console.error('Cloudi provider error', response.status); return cloudiJson(res, 502, { error: 'Cloudi could not reach its AI service. Please try again.' }); }
+    const reply = Array.isArray(result.content) ? result.content.filter(c => c.type === 'text').map(c => c.text).join('\n').trim() : '';
+    if (!reply) return cloudiJson(res, 502, { error: 'Cloudi could not prepare a reply. Please try again.' });
+    return cloudiJson(res, 200, { reply });
+  } catch (error) { console.error('Cloudi chat error', error?.name || 'unknown'); return cloudiJson(res, 400, { error: 'Could not process your message. Please try again.' }); }
+}
+
+// Cloudi lead handoff. Email is sent server-to-server; credentials stay in Railway variables.
+const cloudiLeadRateLimits = new Map();
+async function cloudiLead(req, res) {
+  if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
+  if (!process.env.RESEND_API_KEY || !process.env.CLOUDI_LEAD_FROM) return cloudiJson(res, 503, { error: 'Lead handoff is not configured yet. Please use the contact page.' });
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(value => value.trim());
+  const clientIp = [...forwarded].reverse().find(value => net.isIP(value)) || String(req.socket.remoteAddress || 'unknown');
+  const now = Date.now();
+  for (const [ip, entry] of cloudiLeadRateLimits) if (now - entry.start >= 3600000) cloudiLeadRateLimits.delete(ip);
+  const rate = cloudiLeadRateLimits.get(clientIp);
+  if (rate && rate.count >= 5 && now - rate.start < 3600000) return cloudiJson(res, 429, { error: 'Please use the contact page or try again later.' });
+  if (!rate || now - rate.start >= 3600000) cloudiLeadRateLimits.set(clientIp, { start: now, count: 1 }); else rate.count++;
+  try {
+    if (!String(req.headers['content-type'] || '').toLowerCase().includes('application/json')) return cloudiJson(res, 415, { error: 'Send lead details as JSON.' });
+    let raw = ''; for await (const chunk of req) { raw += chunk; if (Buffer.byteLength(raw) > 8000) return cloudiJson(res, 413, { error: 'Request too large.' }); }
+    const data = JSON.parse(raw || '{}');
+    const name = typeof data.name === 'string' ? data.name.trim().slice(0, 100) : '';
+    const email = typeof data.email === 'string' ? data.email.trim().slice(0, 254) : '';
+    const message = typeof data.message === 'string' ? data.message.trim().slice(0, 2000) : '';
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message || data.consent !== true) return cloudiJson(res, 400, { error: 'Please provide your name, a valid email, project details and consent.' });
+    const emailResponse = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.CLOUDI_LEAD_FROM, to: [process.env.CLOUDI_LEAD_TO || 'connect@cloudisoft.com'], reply_to: email, subject: 'New Cloudi website enquiry', text: 'A visitor submitted a Cloudi enquiry.\n\nName: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' + message }), signal: AbortSignal.timeout(15000) });
+    if (!emailResponse.ok) { console.error('Cloudi lead email provider error', emailResponse.status); return cloudiJson(res, 502, { error: 'We could not send your enquiry right now. Please use the contact page.' }); }
+    return cloudiJson(res, 200, { success: true });
+  } catch (error) { console.error('Cloudi lead handoff error', error?.name || 'unknown'); return cloudiJson(res, 400, { error: 'Could not submit your enquiry. Please try again.' }); }
+}
+
 const server = http.createServer((req, res) => {
+  const apiPath = new URL(req.url || '/', 'http://local').pathname;
+  if (apiPath === '/api/cloudi/chat') return cloudiChat(req, res);
+  if (apiPath === '/api/cloudi/lead') return cloudiLead(req, res);
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" });
     return res.end();
