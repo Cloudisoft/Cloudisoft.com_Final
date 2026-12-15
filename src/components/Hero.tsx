@@ -10,15 +10,7 @@ export default function Hero() {
   return (
     <section id="home" className="christmas-hero christmas-hero-reference relative isolate overflow-hidden pt-28 sm:pt-32 lg:pt-36">
       <div className="christmas-hero-scene" aria-hidden="true">
-        <div className="christmas-cabin cabin-left"><i /><b /><span /></div>
-        <div className="christmas-mountain mountain-one" />
-        <div className="christmas-mountain mountain-two" />
         <div className="christmas-aurora" />
-        <div className="christmas-moon-disc" />
-        <div className="christmas-ai-gate"><div className="gate-logo">CLOUDISOFT</div><strong>AI LAND</strong><span>✦</span></div>
-        <div className="christmas-cabin cabin-right"><i /><b /><span /></div>
-        <div className="christmas-pine pine-left">🎄</div>
-        <div className="christmas-pine pine-right">🎄</div>
         <div className="christmas-snow-ground" />
       </div>
 
