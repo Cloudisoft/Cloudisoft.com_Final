@@ -2140,3 +2140,27 @@ html.christmas-active .christmas-logo-mark .christmas-logo-hat::after {
     right:auto !important;
   }
 }
+
+
+/* Festive offer price hierarchy: show the previous price clearly struck through. */
+.christmas-offer-card > del {
+  margin-top: 8px;
+  color: rgba(255,248,237,.56);
+  font: 600 16px/1.2 "Geist Mono", monospace;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(255,190,150,.85);
+}
+.christmas-offer-card > strong { margin-top: 3px; }
+.christmas-offer-card > del + strong { margin-top: 3px; }
+.christmas-offer-strip del {
+  margin: 0 5px 0 8px;
+  color: rgba(255,248,237,.55);
+  text-decoration-thickness: 1.5px;
+}
+.christmas-offer-strip strong { color: #ffe18b; font-weight: 800; }
+.christmas-hero-demo-wrap .christmas-demo-labels del {
+  color: rgba(255,248,237,.55);
+  margin-left: 4px;
+  text-decoration-thickness: 1.5px;
+}
+.christmas-hero-demo-wrap .christmas-demo-labels b { color: #ffe18b; }
