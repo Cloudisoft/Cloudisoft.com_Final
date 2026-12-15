@@ -135,11 +135,18 @@ function send(req, res, status, found, urlPath) {
 }
 
 // Cloudi AI endpoint. Anthropic credentials are never exposed to the browser.
+const cloudiRateLimits = new Map();
 const cloudiSystem = "You are Cloudi, Cloudisoft's friendly AI assistant. Help visitors understand the company and services. Be concise and helpful. Use only these published starting prices in USD: websites $200, automations $750, AI voice agents $1,000, cloud/security/compliance $1,500. CRM is scope-quoted. Never invent discounts, timelines, guarantees or capabilities. Products: CloudiVoice AI phone agents; ApplyFlux resume/job matching; Vyomira Vedic Kundli. Prices are starting prices, final quotes depend on scope. Human contact: connect@cloudisoft.com, https://wa.me/916359982596, /contact. Do not claim to have created leads or contacted staff.";
 function cloudiJson(res, status, data) { const body = JSON.stringify(data); res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) }); res.end(body); }
 async function cloudiChat(req, res) {
   if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
   if (!process.env.ANTHROPIC_API_KEY) return cloudiJson(res, 503, { error: 'Cloudi chat is temporarily unavailable. Please contact our team.' });
+  const clientIp = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+  const tick = Date.now();
+  const rate = cloudiRateLimits.get(clientIp);
+  if (!rate || tick - rate.start >= 60000) cloudiRateLimits.set(clientIp, { start: tick, count: 1 });
+  else if (rate.count >= 15) return cloudiJson(res, 429, { error: 'Please wait a moment before sending another message.' });
+  else rate.count++;
   try {
     let raw = ''; for await (const chunk of req) { raw += chunk; if (Buffer.byteLength(raw) > 12000) return cloudiJson(res, 413, { error: 'Message too large.' }); }
     const input = JSON.parse(raw || '{}');
