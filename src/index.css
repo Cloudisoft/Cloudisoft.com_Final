@@ -2119,11 +2119,11 @@ html.christmas-active body:has(.christmas-hero-reference) .christmas-motion .chr
 }
 
 
-/* Final logo-cap placement: lift the hat clearly above the cloud mark
-   and move its white pom-pom to the opposite (left) side of the tip. */
+/* Wear the Santa cap naturally: lower it onto the top edge of the mark,
+   keeping the pom-pom on the left-hand side of the tilted cap. */
 html.christmas-active .christmas-logo-mark .christmas-logo-hat {
-  top:-8px !important;
-  transform:translate(-50%,-72%) rotate(-32deg) !important;
+  top:-2px !important;
+  transform:translate(-50%,-48%) rotate(-32deg) !important;
 }
 html.christmas-active .christmas-logo-mark .christmas-logo-hat::after {
   left:-3px !important;
@@ -2132,8 +2132,8 @@ html.christmas-active .christmas-logo-mark .christmas-logo-hat::after {
 }
 @media(max-width:640px) {
   html.christmas-active .christmas-logo-mark .christmas-logo-hat {
-    top:-8px !important;
-    transform:translate(-50%,-72%) rotate(-32deg) !important;
+    top:-2px !important;
+    transform:translate(-50%,-48%) rotate(-32deg) !important;
   }
   html.christmas-active .christmas-logo-mark .christmas-logo-hat::after {
     left:-3px !important;
