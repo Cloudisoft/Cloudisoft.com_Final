@@ -25,7 +25,8 @@ function CloudCharacter({noticed,talking,waving,activity}:{noticed:boolean;talki
       group.current.position.y = THREE.MathUtils.damp(group.current.position.y, targetY, noticed ? 3.2 : 1.7, delta);
       group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, noticed ? 0.13 : Math.sin(t * 0.34) * 0.045, 2.2, delta);
       const gesture = waving ? Math.sin(t * 12) * 0.16 : activity.toLowerCase().includes("workout") ? Math.sin(t * 4) * 0.045 : activity.toLowerCase().includes("sleep") ? Math.sin(t * 0.45) * 0.018 : 0;
-      group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, gesture + Math.sin(t * 0.55) * 0.018, waving ? 7 : 2, delta);\n      if (waving) group.current.rotation.y = Math.sin(t * 7) * 0.22;
+      group.current.rotation.z = THREE.MathUtils.damp(group.current.rotation.z, gesture + Math.sin(t * 0.55) * 0.018, waving ? 7 : 2, delta);
+      if (waving) group.current.rotation.y = Math.sin(t * 7) * 0.22;
     }
     const blink = Math.sin(t * 0.72 + 1.1) > 0.985 ? 0.12 : 1;
     if (parts.leftEye) parts.leftEye.scale.y = eyeBase[0] * blink;
