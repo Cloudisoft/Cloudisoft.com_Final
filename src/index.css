@@ -1210,3 +1210,118 @@ html.christmas-active .christmas-logo-hat i { display:none; }
   html.christmas-active .christmas-logo-hat { width:17px; height:12px; left:56%; }
   html.christmas-active .christmas-logo-hat::before { width:21px; }
 }
+
+/* Final reference pass: stop drawing scenery with emoji/CSS house silhouettes.
+   Use the uploaded transparent Santa sleigh artwork and a cinematic night palette. */
+html.christmas-active .christmas-hero-reference {
+  min-height: 760px;
+  padding-top: clamp(112px, 13vh, 150px);
+  padding-bottom: 4.5rem;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(65,42,157,.38), transparent 38%),
+    radial-gradient(ellipse at 78% 58%, rgba(16,100,184,.24), transparent 32%),
+    linear-gradient(180deg,#050a20 0%,#101044 48%,#111d4b 76%,#07132f 100%);
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-scene {
+  z-index:-2;
+  background:
+    radial-gradient(ellipse at 11% 78%,rgba(255,164,61,.28),transparent 17%),
+    radial-gradient(ellipse at 89% 80%,rgba(255,183,85,.25),transparent 18%),
+    radial-gradient(ellipse at 50% 100%,rgba(220,235,255,.18),transparent 35%),
+    radial-gradient(ellipse at 78% 23%,rgba(37,180,206,.25),transparent 25%),
+    linear-gradient(180deg,#060a24 0%,#101044 56%,#0a1738 100%);
+}
+html.christmas-active .christmas-hero-reference .christmas-aurora {
+  inset:2% 12% 25%;
+  opacity:.8;
+  filter:blur(24px);
+  background:linear-gradient(105deg,transparent 3%,rgba(76,58,255,.28) 19%,rgba(43,229,213,.36) 35%,rgba(165,60,255,.32) 51%,rgba(30,135,231,.22) 68%,transparent 90%);
+  animation:aurora-flow 12s ease-in-out infinite alternate;
+}
+html.christmas-active .christmas-hero-reference .christmas-moon-disc {
+  right:12%;top:12%;width:clamp(62px,7vw,100px);
+}
+html.christmas-active .christmas-hero-reference .christmas-mountain {
+  bottom:15%;height:34%;opacity:.86;
+  background:linear-gradient(145deg,#f0f4ff 0 2%,#9db5dd 3% 9%,#304779 12% 58%,#111d48 100%);
+  filter:drop-shadow(0 -5px 10px rgba(220,235,255,.16));
+}
+html.christmas-active .christmas-hero-reference .christmas-cabin {
+  bottom:10%;width:clamp(165px,21vw,290px);height:clamp(130px,18vw,220px);
+  background:linear-gradient(90deg,#21172c,#593326 45%,#24172d);
+  border:2px solid rgba(255,210,148,.75);
+  box-shadow:0 0 26px rgba(255,164,74,.35),inset 0 0 28px rgba(255,173,76,.14);
+}
+html.christmas-active .christmas-hero-reference .christmas-cabin::before {
+  top:-64px;width:calc(100% + 38px);height:85px;left:-19px;
+  background:linear-gradient(155deg,#fff 0 12%,#dbe9ff 13% 21%,#493046 22% 100%);
+}
+html.christmas-active .christmas-hero-reference .christmas-cabin i,
+html.christmas-active .christmas-hero-reference .christmas-cabin b {
+  top:25px;width:28px;height:39px;background:#ffcc70;
+  box-shadow:0 0 24px #ffbd57,0 0 42px rgba(255,174,64,.42);
+}
+html.christmas-active .christmas-hero-reference .christmas-pine {
+  font-size:clamp(50px,7vw,100px);
+  filter:drop-shadow(0 0 16px rgba(255,203,119,.45));
+}
+html.christmas-active .christmas-hero-reference .christmas-ai-gate {
+  right:5%;bottom:17%;width:clamp(150px,18vw,235px);height:clamp(150px,18vw,235px);
+  border-width:4px;box-shadow:0 0 24px #ffb84f,0 0 65px rgba(255,174,66,.25),inset 0 0 42px rgba(145,81,255,.65);
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-grid {
+  max-width:1160px;grid-template-columns:minmax(0,1.08fr) minmax(330px,.92fr);
+  gap:clamp(24px,4vw,60px);margin-top:22px;
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-message h1 {
+  font-size:clamp(33px,3.55vw,54px);line-height:1.05;
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-message > p {
+  font-size:clamp(12px,1.05vw,14px);max-width:550px;
+}
+html.christmas-active .christmas-hero-reference .christmas-demo-card {
+  border:1px solid rgba(255,197,114,.65);
+  box-shadow:0 0 26px rgba(116,85,255,.28),0 0 22px rgba(255,175,77,.2),inset 0 0 28px rgba(104,75,202,.14);
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-topline {
+  text-shadow:0 0 12px rgba(255,190,80,.55);
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-actions .btn-primary {
+  box-shadow:0 0 18px rgba(255,171,43,.55),0 0 35px rgba(255,171,43,.18);
+}
+html.christmas-active .christmas-hero-reference .christmas-hero-actions .btn-secondary {
+  border-color:rgba(255,207,153,.75);box-shadow:0 0 16px rgba(255,190,130,.14);
+}
+/* Motion overlay: fine snow across the hero, sleigh and gift remain pointer-transparent. */
+html.christmas-active .christmas-motion { z-index:20; }
+html.christmas-active .christmas-sky-snow { z-index:1; opacity:.82; }
+html.christmas-active .christmas-sky-snow i { animation-timing-function:linear; }
+html.christmas-active .santa-flight { z-index:3; top:clamp(92px,14vh,165px); }
+html.christmas-active .christmas-gift-scene { z-index:4; }
+html.christmas-active .christmas-offers-showcase {
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(95,48,180,.25),transparent 55%),
+    linear-gradient(180deg,#09112f 0%,#100d32 100%);
+}
+html.christmas-active .christmas-offers-showcase::before {
+  opacity:.8;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,205,123,.15),transparent 44%),
+    repeating-linear-gradient(110deg,transparent 0 42px,rgba(255,255,255,.018) 43px 44px);
+}
+@media(max-width:900px) {
+ html.christmas-active .christmas-hero-reference { min-height:unset; }
+ html.christmas-active .christmas-hero-reference .christmas-hero-grid { grid-template-columns:1fr; }
+ html.christmas-active .christmas-hero-reference .christmas-hero-message { max-width:660px; }
+ html.christmas-active .christmas-hero-reference .christmas-ai-gate { opacity:.72; }
+}
+@media(max-width:560px) {
+ html.christmas-active .christmas-hero-reference { padding-top:112px; }
+ html.christmas-active .christmas-hero-reference .christmas-hero-grid { margin-top:18px; }
+ html.christmas-active .christmas-hero-reference .christmas-hero-message h1 { font-size:clamp(30px,8vw,40px); }
+ html.christmas-active .christmas-hero-reference .christmas-hero-demo-wrap { max-width:100%; }
+ html.christmas-active .christmas-hero-reference .christmas-ai-gate { display:none; }
+ html.christmas-active .christmas-hero-reference .christmas-cabin { opacity:.55; }
+ html.christmas-active .santa-flight { top:100px;width:240px;height:100px; }
+}
