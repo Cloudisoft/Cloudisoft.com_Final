@@ -20,7 +20,7 @@ function CircuitTree() {
   </group>;
 }
 
-function CloudCharacter() {
+function CloudCharacter({noticed}:{noticed:boolean}) {
   const group = useRef<THREE.Group>(null);
   const leftEye = useRef<THREE.Mesh>(null);
   const rightEye = useRef<THREE.Mesh>(null);
@@ -30,7 +30,7 @@ function CloudCharacter() {
   ] as const, []);
   useFrame((state) => {
     const t=state.clock.elapsedTime;
-    if(group.current){group.current.position.y=1.28+Math.sin(t*1.2)*0.035;group.current.rotation.y=Math.sin(t*0.34)*0.055;}
+    if(group.current){group.current.position.y=THREE.MathUtils.damp(group.current.position.y,noticed?1.52:1.28,noticed?2.8:1.6,1/60)+Math.sin(t*1.2)*0.025;group.current.rotation.y=Math.sin(t*0.34)*0.055;}
     const blink=(Math.sin(t*0.72+1.1)>0.985)?0.12:1;
     if(leftEye.current) leftEye.current.scale.y=blink;
     if(rightEye.current) rightEye.current.scale.y=blink;
@@ -111,13 +111,13 @@ function RoomScene({room}:{room:string}) {
     <pointLight position={[1.7,1.8,-1.2]} color="#9b68ed" intensity={0.75} distance={4}/>
   </group>;
 }
-export default function ClaudiScene({active,room}:{active:boolean;room:string}) {
+export default function ClaudiScene({active,room,noticed}:{active:boolean;room:string;noticed:boolean}) {
   return <Canvas shadows dpr={[1,1.35]} frameloop={active?"always":"never"} camera={{position:[0,1.65,5.4],fov:37}}>
     <color attach="background" args={["#10091c"]}/>
     <fog attach="fog" args={["#10091c",5.5,10]}/>
     <ambientLight intensity={1.05}/>
     <directionalLight position={[-3,5,4]} intensity={2.1} color="#fff1d2" castShadow shadow-mapSize={[512,512]}/>
     <RoomScene room={room}/>
-    <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.08}><CloudCharacter/></Float>
+    <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.08}><CloudCharacter noticed={noticed}/></Float>
   </Canvas>;
 }
