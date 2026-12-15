@@ -33,7 +33,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add package-lock.json
-            git commit -m "chore: sync npm lockfile for Claudi 3D dependencies"
+            git commit -m "chore: sync npm lockfile for Cloudi 3D dependencies"
             git push origin HEAD:${{ github.event.pull_request.head.ref }}
           fi
       - name: Type-check
