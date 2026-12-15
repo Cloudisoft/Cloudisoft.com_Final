@@ -112,7 +112,7 @@ export default function CloudiWidget() {
       <div className="cloudi-stage">
         <div className="cloudi-stage-glow" />
         <Suspense fallback={<div className="cloudi-loading"><span className="cloudi-loading-orb" /> Cloudi is getting ready…</div>}>
-          <CloudiScene active={tabActive} room={routine.room} noticed={showGreeting} />
+          <CloudiScene active={tabActive} room={routine.room} noticed={showGreeting} talking={sending} />
         </Suspense>
         {!open && (
           <button className="cloudi-character-hitarea" onClick={() => { setOpen(true); setShowGreeting(false); }} aria-label="Open Cloudi assistant">
