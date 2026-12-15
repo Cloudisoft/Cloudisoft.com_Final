@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import "./claudi.css";
 
 const ClaudiScene = lazy(() => import("./ClaudiScene"));
 
