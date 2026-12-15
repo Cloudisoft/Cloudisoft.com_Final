@@ -6,6 +6,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import net from "node:net";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "dist");
@@ -141,9 +142,11 @@ function cloudiJson(res, status, data) { const body = JSON.stringify(data); res.
 async function cloudiChat(req, res) {
   if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST' }); return res.end(); }
   if (!process.env.ANTHROPIC_API_KEY) return cloudiJson(res, 503, { error: 'Cloudi chat is temporarily unavailable. Please contact our team.' });
-  // Use the socket peer for rate limiting. Do not trust a client-supplied
-  // X-Forwarded-For value here; an untrusted value makes the limit bypassable.
-  const clientIp = String(req.socket.remoteAddress || 'unknown');
+  // Railway's proxy appends the connecting client address to X-Forwarded-For.
+  // Use the right-most valid address, never the client-controlled left-most entry.
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').map(value => value.trim());
+  const proxyClientIp = [...forwarded].reverse().find(value => net.isIP(value));
+  const clientIp = proxyClientIp || String(req.socket.remoteAddress || 'unknown');
   const tick = Date.now();
   // Bound the in-memory limiter so unique addresses cannot grow it forever.
   if (cloudiRateLimits.size > 5000) {
