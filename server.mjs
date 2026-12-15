@@ -43,7 +43,7 @@ const CSP = [
   "font-src 'self'",
   "img-src 'self' data: blob:",
   "media-src 'self'",
-  "frame-src https://www.google.com https://maps.google.com",
+  "frame-src 'self' https://www.google.com https://maps.google.com",
   "connect-src 'self' https://formspree.io",
   "form-action 'self' https://formspree.io",
   "base-uri 'self'",
