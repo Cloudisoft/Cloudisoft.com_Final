@@ -1939,3 +1939,60 @@ html.christmas-active .christmas-logo-hat::after {
  }
  html.christmas-active .christmas-logo-hat::before { width:17px;height:4px; }
 }
+
+
+/* Mobile hero spacing: keep the demo card compact so it doesn't dominate
+   the narrow viewport or create a tall empty dark panel below the hero art. */
+@media(max-width:700px) {
+  html.christmas-active .christmas-hero-reference {
+    min-height:0 !important;
+    padding-top:104px !important;
+    padding-bottom:28px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-hero-grid {
+    gap:22px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-hero-demo-wrap {
+    margin-top:0 !important;
+    width:100% !important;
+    max-width:100% !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-card {
+    border-radius:17px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-card > div > .border-t ol.transcript {
+    height:112px !important;
+    max-height:112px !important;
+    padding:12px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-card .px-5 {
+    padding-left:13px !important;
+    padding-right:13px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-card .pt-5 {
+    padding-top:13px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-card .pb-4 {
+    padding-bottom:12px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-card .play-btn {
+    width:44px !important;
+    height:44px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-card .h-16 {
+    height:42px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-card .px-5.pb-3 {
+    padding-bottom:8px !important;
+  }
+  html.christmas-active .christmas-hero-reference .christmas-demo-note {
+    margin-top:8px !important;
+  }
+}
+@media(max-width:390px) {
+  html.christmas-active .christmas-hero-reference {padding-top:96px !important;}
+  html.christmas-active .christmas-hero-reference .christmas-hero-grid {gap:18px !important;}
+  html.christmas-active .christmas-hero-reference .christmas-demo-card > div > .border-t ol.transcript {
+    height:88px !important;max-height:88px !important;
+  }
+}
