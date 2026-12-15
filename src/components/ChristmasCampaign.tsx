@@ -59,17 +59,6 @@ function ChristmasMotion() {
       <div className="christmas-sky-snow">
         {Array.from({ length: 34 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--size": `${2 + (i % 4)}px`, "--fall": `${8 + (i % 9)}s`, "--delay": `-${(i * 1.7) % 16}s`, "--sway": `${(i % 2 ? 1 : -1) * (12 + i % 20)}px` } as React.CSSProperties} />)}
       </div>
-      <div className="santa-flight">
-        <img
-          className="santa-sleigh-art"
-          src="/Santa%E2%80%99s%20Golden%20Sleigh%20Ride.png"
-          alt=""
-          draggable="false"
-          decoding="async"
-          fetchPriority="low"
-        />
-        <span className="sleigh-sparkles" />
-      </div>
       <div className="christmas-gift-scene">
         <div className="gift-aura" />
         <div className="floating-gift gift-small gift-small-one">🎁</div>
