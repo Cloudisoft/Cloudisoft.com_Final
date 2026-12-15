@@ -2,7 +2,7 @@ import { FormEvent, lazy, Suspense, useEffect, useState } from "react";
 import "./claudi.css";
 import { CONTACT } from "../../lib/site";
 
-const CloudiScene = lazy(() => import("./CloudiScene"));
+const CloudiScene = lazy(() => import("./ClaudiScene"));
 
 type Routine = { room: string; activity: string; greeting: string };
 type Slot = { start: number; end: number; room: string; activity: string };
