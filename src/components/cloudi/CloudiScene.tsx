@@ -20,7 +20,7 @@ function CircuitTree() {
   </group>;
 }
 
-function CloudCharacter({noticed}:{noticed:boolean}) {
+function CloudCharacter({noticed,talking}:{noticed:boolean;talking:boolean}) {
   const group = useRef<THREE.Group>(null);
   const { scene } = useGLTF("/cloudi-headphones-final.glb");
   const model = useMemo(() => scene.clone(true), [scene]);
@@ -114,13 +114,13 @@ function RoomScene({room}:{room:string}) {
     <pointLight position={[1.7,1.8,-1.2]} color="#9b68ed" intensity={0.75} distance={4}/>
   </group>;
 }
-export default function CloudiScene({active,room,noticed}:{active:boolean;room:string;noticed:boolean}) {
+export default function CloudiScene({active,room,noticed,talking=false}:{active:boolean;room:string;noticed:boolean;talking?:boolean}) {
   return <Canvas shadows dpr={[1,1.35]} frameloop={active?"always":"never"} camera={{position:[0,1.65,5.4],fov:37}}>
     <color attach="background" args={["#10091c"]}/>
     <fog attach="fog" args={["#10091c",5.5,10]}/>
     <ambientLight intensity={1.05}/>
     <directionalLight position={[-3,5,4]} intensity={2.1} color="#fff1d2" castShadow shadow-mapSize={[512,512]}/>
     <RoomScene room={room}/>
-    <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.08}><CloudCharacter noticed={noticed}/></Float>
+    <Float speed={1.05} rotationIntensity={0.025} floatIntensity={0.08}><CloudCharacter noticed={noticed} talking={talking}/></Float>
   </Canvas>;
 }
