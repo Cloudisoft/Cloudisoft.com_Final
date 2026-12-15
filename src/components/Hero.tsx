@@ -1,5 +1,5 @@
 import VoiceDemo from "./VoiceDemo";
-import { ArrowRight, Play } from "./Icons";
+import { ArrowRight } from "./Icons";
 
 export default function Hero() {
   const playDemo = () => {
