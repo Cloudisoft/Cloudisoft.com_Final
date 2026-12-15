@@ -10,8 +10,14 @@ export default function Hero() {
   return (
     <section id="home" className="christmas-hero christmas-hero-reference relative isolate overflow-hidden pt-28 sm:pt-32 lg:pt-36">
       <div className="christmas-hero-scene" aria-hidden="true">
-        <div className="christmas-aurora" />
-        <div className="christmas-snow-ground" />
+        <iframe
+          className="christmas-hero-html-scene"
+          src="/cloudisoft-christmas-hero-scene.html"
+          title="Animated Christmas winter village scene"
+          loading="eager"
+          tabIndex={-1}
+          aria-hidden="true"
+        />
       </div>
 
       <div className="section relative z-10">
