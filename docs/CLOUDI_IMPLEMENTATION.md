@@ -6,7 +6,7 @@ Cloudi is integrated as a site-wide, progressively loaded experience on the Clou
 
 - A floating assistant dock mounted in the shared site layout.
 - The 3D bundle is lazy-loaded after the website shell has rendered; the scene appears on arrival and the greeting/visitor-awareness animation starts after five seconds.
-- A procedural Three.js / React Three Fiber Cloudi-inspired character with cloud puffs, gold circuit-tree detail, black-and-gold headphone elements, eye blinking and idle float.
+- The approved `public/cloudi-headphones-final.glb` model is included on this branch and loaded through `useGLTF`; eye blinking, visitor-aware rise/turn, idle float and basic mouth/tongue response are driven by the scene controller.
 - Seven distinct procedural room variants: bedroom, fitness corner, office desk, dining lounge, coffee corner, garden lounge and living room.
 - Weekday and weekend activity schedules based on the visitor's local browser time, refreshed every 30 seconds.
 - Visitor-aware rise animation, click-to-expand assistant UI, close/goodbye state and quick links to existing site routes.
@@ -16,15 +16,15 @@ Cloudi is integrated as a site-wide, progressively loaded experience on the Clou
 
 ## Important remaining work before production completion
 
-- The procedural character is a visual prototype, not the exact approved master GLB. The GLB asset itself is not present in this repository branch. The exact source model must be supplied and imported to preserve Cloudi's approved face, proportions, circuit-tree emblem and branded headphones.
-- The approved character asset needs a production skeleton, facial blendshapes, animation clips and an animation state machine. The earlier inspected model was reported to have 52 meshes but no skeleton, animation clips or morph targets; re-check the actual source file before rigging.
+- The approved GLB is a static mesh asset: 54 meshes, 14 materials, no embedded images/textures, no skeleton/skins, no animation clips and no facial morph targets. The current React controller animates selected separate eye and mouth meshes; this is a lightweight procedural approximation, not a substitute for professional rigging and authored clips.
+- The approved character still needs a production skeleton, facial blendshapes, authored animation clips and a complete animation state machine. The current file has no rig or morph targets.
 - Room scenes are currently stylized procedural placeholders. They need production-quality props, authored materials, baked lighting, room-specific activity animations and transitions.
 - The expanded panel now includes a server-side Claude chat endpoint at POST /api/cloudi/chat. The Anthropic key remains server-side and the assistant has a constrained Cloudisoft service/product and starting-price prompt. The endpoint is not yet a complete lead workflow: consent-aware lead persistence, email/WhatsApp escalation, an admin-controlled pricing source and authenticated admin mood controls remain outstanding.
 - Admin emotion/mood controls, seasonal festive toggle, analytics and full accessibility/performance QA are not yet implemented.
 
 ## Next delivery stages
 
-1. Add the exact approved Cloudi GLB to `public/models/`; optimize geometry/textures and create the rig, facial blendshapes and animation clips.
+1. Rig the approved GLB in Blender, create facial blendshapes and animation clips, then export an optimized animated GLB. The current static asset is loaded from `/cloudi-headphones-final.glb`.
 2. Replace procedural placeholder rooms with detailed open-front environments, authored lighting and activity props.
 3. Complete the room/activity choreography and transition state machine for the full weekly routine.
 4. Add a secure server-side AI endpoint and Cloudisoft product/service knowledge. Store API credentials only in the hosting environment.
