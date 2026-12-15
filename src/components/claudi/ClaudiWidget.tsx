@@ -2,7 +2,7 @@ import { FormEvent, lazy, Suspense, useEffect, useState } from "react";
 import "./claudi.css";
 import { CONTACT } from "../../lib/site";
 
-const ClaudiScene = lazy(() => import("./ClaudiScene"));
+const CloudiScene = lazy(() => import("./CloudiScene"));
 
 type Routine = { room: string; activity: string; greeting: string };
 type Slot = { start: number; end: number; room: string; activity: string };
@@ -45,11 +45,11 @@ function getRoutine(): Routine {
   return {
     room: slot.room,
     activity: slot.activity,
-    greeting: "Hi! I'm Claudi. Welcome to Cloudisoft! How can I help you today?",
+    greeting: "Hi! I'm Cloudi. Welcome to Cloudisoft! How can I help you today?",
   };
 }
 
-export default function ClaudiWidget() {
+export default function CloudiWidget() {
   const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState(false);
   const [goodbye, setGoodbye] = useState(false);
@@ -108,31 +108,31 @@ export default function ClaudiWidget() {
   if (!visible) return null;
 
   return (
-    <aside className={`claudi-dock ${open ? "claudi-dock-open" : ""}`} aria-label="Claudi AI assistant">
+    <aside className={`claudi-dock ${open ? "claudi-dock-open" : ""}`} aria-label="Cloudi AI assistant">
       <div className="claudi-stage">
         <div className="claudi-stage-glow" />
-        <Suspense fallback={<div className="claudi-loading"><span className="claudi-loading-orb" /> Claudi is getting ready…</div>}>
-          <ClaudiScene active={tabActive} room={routine.room} noticed={showGreeting} />
+        <Suspense fallback={<div className="claudi-loading"><span className="claudi-loading-orb" /> Cloudi is getting ready…</div>}>
+          <CloudiScene active={tabActive} room={routine.room} noticed={showGreeting} />
         </Suspense>
         {!open && (
-          <button className="claudi-character-hitarea" onClick={() => { setOpen(true); setShowGreeting(false); }} aria-label="Open Claudi assistant">
-            <span className="claudi-character-hint">Talk to Claudi <span aria-hidden="true">↗</span></span>
+          <button className="claudi-character-hitarea" onClick={() => { setOpen(true); setShowGreeting(false); }} aria-label="Open Cloudi assistant">
+            <span className="claudi-character-hint">Talk to Cloudi <span aria-hidden="true">↗</span></span>
           </button>
         )}
         {!open && showGreeting && !goodbye && (
           <div className="claudi-greeting" role="status">
             <span className="claudi-greeting-dot" />
-            <span>Hi! I'm Claudi — welcome to Cloudisoft!</span>
+            <span>Hi! I'm Cloudi — welcome to Cloudisoft!</span>
             <button onClick={() => setShowGreeting(false)} aria-label="Dismiss greeting">×</button>
           </div>
         )}
         {goodbye && <div className="claudi-greeting">It was lovely helping you! See you again. 👋</div>}
         <div className="claudi-room-label"><span /> {routine.room} <small>· {routine.activity}</small></div>
         {open && (
-          <section className="claudi-assistant-panel" aria-label="Claudi conversation panel">
+          <section className="claudi-assistant-panel" aria-label="Cloudi conversation panel">
             <header className="claudi-panel-header">
-              <div><span className="claudi-online-dot" /> <strong>Claudi</strong><small>Cloudisoft AI buddy</small></div>
-              <button onClick={closeAssistant} aria-label="Close Claudi">×</button>
+              <div><span className="claudi-online-dot" /> <strong>Cloudi</strong><small>Cloudisoft AI buddy</small></div>
+              <button onClick={closeAssistant} aria-label="Close Cloudi">×</button>
             </header>
             <div className="claudi-panel-body">
               <p className="claudi-message">{routine.greeting}</p>
