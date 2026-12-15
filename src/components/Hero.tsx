@@ -12,11 +12,12 @@ export default function Hero() {
       <div className="christmas-hero-scene" aria-hidden="true">
         <iframe
           className="christmas-hero-html-scene"
-          src="/cloudisoft-christmas-hero-scene.html"
+          src="/cloudisoft-christmas-hero-scene.html?v=20261215-exact"
           title="Animated Christmas winter village scene"
           loading="eager"
           tabIndex={-1}
           aria-hidden="true"
+          referrerPolicy="same-origin"
         />
       </div>
 
