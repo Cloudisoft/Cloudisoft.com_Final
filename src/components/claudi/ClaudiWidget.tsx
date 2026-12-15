@@ -19,7 +19,8 @@ const weekday: Slot[] = [
   { start: 1200, end: 1290, room: "Living room", activity: "Relaxing after work" },
   { start: 1290, end: 1410, room: "Living room", activity: "Enjoying dinner and a show" },
   { start: 1410, end: 1440, room: "Bedroom", activity: "Reading before bed" },
-  { start: 0, end: 390, room: "Bedroom", activity: "Sleeping peacefully" },
+  { start: 0, end: 30, room: "Bedroom", activity: "Finishing a little bedtime reading" },
+  { start: 30, end: 390, room: "Bedroom", activity: "Sleeping peacefully" },
 ];
 const weekend: Slot[] = [
   { start: 480, end: 570, room: "Bedroom", activity: "Sleeping in and waking slowly" },
@@ -29,8 +30,10 @@ const weekend: Slot[] = [
   { start: 870, end: 1020, room: "Living room", activity: "Relaxing with a movie or a nap" },
   { start: 1020, end: 1230, room: "Garden lounge", activity: "Hanging out under the garden lights" },
   { start: 1230, end: 1380, room: "Living room", activity: "Enjoying weekend movie night" },
-  { start: 1380, end: 1440, room: "Bedroom", activity: "Reading or listening to lo-fi" },
-  { start: 0, end: 480, room: "Bedroom", activity: "Sleeping peacefully" },
+  { start: 1380, end: 1410, room: "Living room", activity: "Winding down for the night" },
+  { start: 1410, end: 1440, room: "Bedroom", activity: "Reading or listening to lo-fi" },
+  { start: 0, end: 30, room: "Bedroom", activity: "Finishing a little bedtime reading" },
+  { start: 30, end: 480, room: "Bedroom", activity: "Sleeping peacefully" },
 ];
 
 function getRoutine(): Routine {
