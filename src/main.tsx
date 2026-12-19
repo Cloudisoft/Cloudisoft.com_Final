@@ -6,6 +6,7 @@ import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@fontsource-variable/geist/index.css";
 import "@fontsource/geist-mono/latin-400.css";
 import "@fontsource/geist-mono/latin-500.css";
+import "@fontsource/great-vibes/latin-400.css";
 import "./index.css";
 
 const el = document.getElementById("root") as HTMLElement;

@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"GV";src:url(../../node_modules/@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2)}
+@font-face{font-family:"BG";font-weight:200 800;src:url(../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2)}
+@font-face{font-family:"GS";font-weight:100 900;src:url(../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1280px;height:720px;overflow:hidden;background:#07051c;color:#fff;font-family:GS,sans-serif;position:relative}
+.abs{position:absolute}
+#plate{position:absolute;left:-4%;top:-4%;width:108%;height:108%;object-fit:cover;transform-origin:75% 60%}
+#shade{inset:0;background:radial-gradient(80% 90% at 50% 50%,transparent 30%,#07051ccc 100%)}
+#veil{inset:0;background:#07051c}
+#cv{position:absolute;inset:0}
+#sleigh{position:absolute;left:0;top:0;width:560px;aspect-ratio:3;filter:drop-shadow(0 0 12px #ffcf6a66)}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+.script{font-family:GV;color:#ffe08a;text-shadow:0 0 30px #ffb02eaa,0 3px 0 #0007}
+.disp{font-family:BG;font-weight:800;letter-spacing:-.035em;line-height:.95}
+.panel{background:#120a2ed9;border:2px solid #ffffff22;border-radius:34px;padding:34px 54px;box-shadow:0 40px 90px -20px #000}
+#s1 .script{font-size:118px;line-height:1}
+#s1 .ny{font-size:76px;margin-top:6px}
+#s1 .yr{font-family:BG;font-weight:800;font-size:44px;letter-spacing:.3em;color:#fff;margin-top:18px;text-shadow:0 4px 20px #000}
+#s2 .disp{font-size:84px;text-shadow:0 6px 30px #000}
+#s2 em{font-style:italic;color:#ffd93d}
+#s2 .sub{font-size:28px;margin-top:20px;color:#efe7ff;text-shadow:0 2px 10px #000}
+.offer{width:820px}
+.offer .name{font-family:BG;font-weight:700;font-size:44px}
+.offer .row{display:flex;align-items:flex-end;justify-content:center;gap:34px;margin-top:10px}
+.offer .was{position:relative;font-family:BG;font-size:64px;color:#ffffff80;margin-bottom:24px}
+.offer .was i{position:absolute;left:-6%;top:52%;height:6px;background:#ff3b5c;border-radius:4px;transform:rotate(-12deg)}
+.offer .now{font-family:BG;font-weight:800;font-size:190px;line-height:.9;letter-spacing:-.05em}
+.offer .now sup{font-size:.4em;vertical-align:top;position:relative;top:.2em}
+.offer .off{position:absolute;right:-26px;top:-26px;font-family:BG;font-weight:800;font-size:40px;color:#1a0b00;padding:14px 22px;border-radius:999px}
+.offer .perk{font-size:26px;color:#efe7ff;margin-top:14px}
+.tag{display:inline-block;font-size:22px;font-weight:700;letter-spacing:.2em;color:#ffe08a;margin-bottom:12px}
+#s6 .disp{font-size:96px;text-shadow:0 6px 30px #000}
+#s6 .disp b{color:#ffd93d}
+#s6 .pill{margin-top:26px;font-size:30px;font-weight:600;padding:14px 30px;border-radius:999px;background:linear-gradient(135deg,#ff3b5c,#ff7a1f)}
+#s6 .soon{margin-top:22px;font-size:26px;color:#ffe8b0}
+#s7 .logo{display:flex;align-items:center;gap:18px;font-family:BG;font-weight:700;font-size:40px;letter-spacing:.24em}
+#s7 .logo img{width:84px}
+#s7 .disp{font-size:72px;margin-top:22px;text-shadow:0 6px 30px #000}
+#s7 .cta{margin-top:26px;font-family:BG;font-weight:700;font-size:36px;color:#2a0d00;padding:20px 44px;border-radius:999px;background:linear-gradient(135deg,#ffe680,#ffb01f 55%,#ff7a1f);box-shadow:0 20px 50px -10px #ff9f1caa}
+#s7 .url{margin-top:22px;font-size:28px;color:#efe7ff}
+#bar{left:0;bottom:0;height:6px;background:linear-gradient(90deg,#ffd93d,#ff3b5c)}
+</style></head><body>
+<img id="plate" src="../../public/xmas/wonderland.webp">
+<div id="sleigh"></div>
+<canvas id="cv" width="1280" height="720"></canvas>
+<div id="shade" class="abs"></div>
+
+<div id="s1" class="scene"><div class="script">Merry Christmas</div><div class="script ny">&amp; a Happy New Year</div><div class="yr">2027</div></div>
+<div id="s2" class="scene"><div class="disp">Three gifts for<br><em>your business.</em></div><div class="sub">Cloudisoft festive offers · until 5 January</div></div>
+<div id="s3" class="scene"></div><div id="s4" class="scene"></div><div id="s5" class="scene"></div>
+<div id="s6" class="scene"><div class="disp">Save up to <b>65%</b><br>this season.</div><div class="pill">Offers end 5 January 2027</div><div class="soon">+ something special is loading this Christmas…</div></div>
+<div id="s7" class="scene"><div class="logo"><img src="../../public/brand/cloudisoft-mark.png">CLOUDISOFT</div><div class="disp">Claim your festive offer</div><div class="cta">WhatsApp +91 63599 82596</div><div class="url">cloudisoft.com</div></div>
+<div id="veil" class="abs"></div>
+<div id="bar" class="abs"></div>
+<script>
+const DUR=25;
+const OFFERS=[
+ {name:"AI Voice Agents",was:1000,now:799,off:20,hue:"#c084fc",perk:"Answers, books and follows up — 24/7"},
+ {name:"Business Websites",was:200,now:69,off:65,hue:"#ffd93d",perk:"Free domain + 2 business emails for 1 year"},
+ {name:"E-commerce Websites",was:500,now:350,off:30,hue:"#5eead4",perk:"A store built to turn visitors into customers"}];
+OFFERS.forEach((o,i)=>{document.getElementById('s'+(i+3)).innerHTML=`<div class="panel offer" style="position:relative;border-color:${o.hue}66;box-shadow:0 40px 90px -20px #000,0 0 80px -30px ${o.hue}">
+<div class="tag">GIFT ${i+1} OF 3</div><div class="name">${o.name}</div>
+<div class="row"><div class="was">$${o.was.toLocaleString('en-US')}<i></i></div><div class="now" style="color:${o.hue};text-shadow:0 0 50px ${o.hue}88"><sup>$</sup><span>${o.was}</span></div></div>
+<div class="perk">${o.perk}</div><div class="off" style="background:${o.hue}">−${o.off}%</div></div>`});
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eb=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const vis=(t,a,b,f=.45)=>Math.min(seg(t,a,a+f),1-seg(t,b-f,b));
+// deterministic snow
+let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const flakes=Array.from({length:220},()=>({x:rnd()*1280,y:rnd()*720,z:rnd(),p:rnd()*6.28}));
+// fireworks at fixed times
+const FW=[];[[1.2,980,170,48],[2.3,300,140,0],[3.4,1100,120,175],[17.4,250,150,48],[18.2,1040,130,320],[19.0,640,110,0],[21,200,160,140],[21.8,1080,140,48],[22.6,640,100,265],[23.4,380,120,175]].forEach(([t0,x,y,h],k)=>{
+ s=1000+k*97;const n=90,ring=k%3===0;const parts=[];
+ for(let i=0;i<n;i++){const a=i/n*6.283;const sp=(ring?1:(.3+rnd()*.7))*(160+(k%4)*30);parts.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.3+rnd()*1,h:h+(rnd()-.5)*24,r:1.2+rnd()*1.8})}
+ FW.push({t0,x,y,parts})});
+const cv=$('cv'),ctx=cv.getContext('2d');
+function draw(t){
+ ctx.clearRect(0,0,1280,720);
+ ctx.fillStyle='#fff';
+ for(const f of flakes){const vy=20+f.z*60;const y=(f.y+vy*t)%740-10;const x=(f.x+Math.sin(t*.8+f.p)*14*f.z+t*(8+f.z*16))%1290-5;ctx.globalAlpha=.3+f.z*.6;ctx.beginPath();ctx.arc(x,y,.6+f.z*f.z*3,0,6.283);ctx.fill()}
+ ctx.globalCompositeOperation='lighter';
+ for(const fw of FW){const dt=t-fw.t0;if(dt<-0.6||dt>2.6)continue;
+  if(dt<0){const k=1+dt/0.6;ctx.globalAlpha=.9;ctx.fillStyle='#ffe9b0';ctx.beginPath();ctx.arc(fw.x,720-(720-fw.y)*k,2,0,6.283);ctx.fill();continue}
+  for(const p of fw.parts){if(dt>p.life)continue;const a=1-dt/p.life;const dr=(1-Math.exp(-dt*2.2))/2.2;
+   const x=fw.x+p.vx*dr,y=fw.y+p.vy*dr+20*dt*dt;ctx.globalAlpha=a;ctx.fillStyle=`hsl(${p.h} 100% ${60+a*25}%)`;ctx.beginPath();ctx.arc(x,y,p.r*(.6+a),0,6.283);ctx.fill()}}
+ // sleigh sparks (deterministic trail)
+ for(let k=0;k<60;k++){const tt=t-k*0.025;const sp=sleighPos(tt);if(!sp)continue;const age=k*0.025;const a=1-age/1.5;if(a<=0)continue;
+  const j=Math.sin(k*12.9898)*43758.5453%1;ctx.globalAlpha=a;ctx.fillStyle=`hsl(${40+j*15} 100% 70%)`;ctx.beginPath();ctx.arc(sp.ex-age*90+j*10,sp.ey+age*30+j*8,1+Math.abs(j)*2,0,6.283);ctx.fill()}
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
+function sleighPos(t){const a=0.6,b=6.4;if(t<a||t>b)return null;const k=(t-a)/(b-a);const W=560;
+ const x=-W+k*(1280+W*1.6),y=150-125*Math.sin(k*Math.PI)+Math.sin(t*16)*4;return{x,y,ang:-Math.cos(k*Math.PI)*6-4,ex:x+W*.04,ey:y+W*.27}}
+function setScene(id,o,tr=''){const e=$(id);e.style.opacity=o;e.style.transform=tr}
+function render(t){
+ $('veil').style.opacity=1-seg(t,0,.9);
+ const z=1.02+t*0.006+seg(t,22,25)*0.04;
+ $('plate').style.transform=`scale(${z}) translate(${-t*2}px,0)`;
+ $('plate').style.filter=`brightness(${0.75+0.25*seg(t,0,1.5)-0.25*vis(t,6.6,21)}) saturate(1.15)`;
+ const sp=sleighPos(t);const sl=$('sleigh');
+ if(sp){sl.style.opacity=1;sl.style.transform=`translate(${sp.x}px,${sp.y}px) rotate(${sp.ang}deg)`}else sl.style.opacity=0;
+ const svg=sl.querySelector('svg');if(svg){svg.pauseAnimations();svg.setCurrentTime(t)}
+ draw(t);
+ // s1 greeting
+ const g=vis(t,0.8,6.4,.6);setScene('s1',g,`translateY(${(1-eo(seg(t,.8,1.8)))*30}px) scale(${1+seg(t,5.6,6.4)*.08})`);
+ $('s1').querySelector('.script').style.clipPath=`inset(0 ${100-eo(seg(t,.9,2.4))*100}% 0 0)`;
+ $('s1').querySelector('.ny').style.clipPath=`inset(0 ${100-eo(seg(t,1.8,3.2))*100}% 0 0)`;
+ $('s1').querySelector('.yr').style.opacity=seg(t,3,3.6);
+ setScene('s2',vis(t,6.4,9,.45),`scale(${0.9+eb(seg(t,6.4,7.2))*.1})`);
+ OFFERS.forEach((o,i)=>{const a=9+i*3.2,b=a+3.2;const e=$('s'+(i+3));
+  setScene('s'+(i+3),vis(t,a,b,.35),`translateX(${(1-eo(seg(t,a,a+.6)))*260 - seg(t,b-.35,b)*260}px) rotate(${(1-eo(seg(t,a,a+.6)))*4}deg)`);
+  e.querySelector('.was i').style.width=eo(seg(t,a+.6,1.0+a))*112+'%';
+  const k=eo(seg(t,a+.9,a+1.9));e.querySelector('.now span').textContent=Math.round(o.was+(o.now-o.was)*k);
+  e.querySelector('.now').style.transform=`scale(${1+Math.sin(seg(t,a+1.9,a+2.3)*Math.PI)*.08})`;
+  e.querySelector('.off').style.transform=`scale(${eb(seg(t,a+1.8,a+2.3))}) rotate(-8deg)`});
+ setScene('s6',vis(t,18.6,21.4,.45),`scale(${0.92+eb(seg(t,18.6,19.4))*.08})`);
+ setScene('s7',seg(t,21.4,22),`translateY(${(1-eo(seg(t,21.4,22.4)))*40}px)`);
+ $('s7').querySelector('.cta').style.transform=`scale(${1+Math.sin(Math.max(0,t-22.4)*4)*.03})`;
+ $('bar').style.width=(t/DUR*100)+'%';
+}
+</script></body></html>
