@@ -1,6 +1,11 @@
-import { useEffect, useRef } from "react";
+import { lazy, useEffect, useRef } from "react";
 import { ArrowRight } from "./Icons";
+import SantaSleigh from "./SantaSleigh";
+import VoiceDemo from "./VoiceDemo";
+import WebGLGate from "./three/WebGLGate";
 import { XMAS_END, XMAS_OFFERS, useNow } from "../lib/xmas";
+
+const Baubles3D = lazy(() => import("./three/Baubles3D"));
 
 /* ------------------------------------------------------------------
    Christmas hero
@@ -11,12 +16,13 @@ import { XMAS_END, XMAS_OFFERS, useNow } from "../lib/xmas";
 ------------------------------------------------------------------- */
 
 type Flake = { x: number; y: number; r: number; z: number; vy: number; ph: number };
+type Shell = { x: number; y: number; vy: number; ty: number; hue: number; trail: number };
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number; hue: number };
 
 function useHeroEngine(
   root: React.RefObject<HTMLElement>,
   canvas: React.RefObject<HTMLCanvasElement>,
-  sleigh: React.RefObject<HTMLImageElement>,
+  sleigh: React.RefObject<HTMLDivElement>,
 ) {
   useEffect(() => {
     const host = root.current;
@@ -31,6 +37,9 @@ function useHeroEngine(
     let W = 0, H = 0, dpr = 1;
     let flakes: Flake[] = [];
     const sparks: Spark[] = [];
+    const shells: Shell[] = [];
+    let nextShell = 1800;
+    const HUES = [48, 0, 140, 175, 320, 28, 265];
     let raf = 0, running = false, last = performance.now();
     let mx = 0, my = 0, tmx = 0, tmy = 0; // smoothed pointer, -1..1
     let wind = 0, lastPx = 0;
@@ -98,12 +107,12 @@ function useHeroEngine(
       // Sleigh + trail
       const s = reduce ? null : sleighAt(t + 2500);
       if (s) {
-        const sw = Math.max(220, Math.min(520, W * 0.32));
+        const sw = Math.max(300, Math.min(640, W * 0.42));
         sl.style.width = sw + "px";
         sl.style.opacity = "1";
         sl.style.transform = `translate3d(${s.x - sw * 0.5}px, ${s.y - sw * 0.17}px, 0) rotate(${s.ang}deg)`;
         // emit from the sleigh runners (left/back of the art)
-        const ex = s.x - sw * 0.42, ey = s.y + sw * 0.12;
+        const ex = s.x - sw * 0.46, ey = s.y + sw * 0.11;
         for (let i = 0; i < 5; i++) {
           sparks.push({
             x: ex + (Math.random() - 0.5) * 14, y: ey + (Math.random() - 0.5) * 10,
@@ -115,13 +124,41 @@ function useHeroEngine(
         sl.style.opacity = "0";
       }
 
+      // New Year fireworks over the village
+      if (!reduce && t > nextShell) {
+        nextShell = t + 1400 + Math.random() * 2600;
+        const left = W < 700 ? 0.15 : 0.5;
+        shells.push({ x: W * (left + Math.random() * (0.95 - left)), y: H * 0.78, vy: -(H * 0.55 + Math.random() * H * 0.25), ty: H * (0.12 + Math.random() * 0.26), hue: HUES[(Math.random() * HUES.length) | 0], trail: 0 });
+      }
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = shells.length - 1; i >= 0; i--) {
+        const sh = shells[i];
+        sh.y += sh.vy * dt; sh.vy *= 0.985;
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = `hsl(${sh.hue} 100% 80%)`;
+        ctx.beginPath(); ctx.arc(sh.x, sh.y, 1.8, 0, 6.283); ctx.fill();
+        sparks.push({ x: sh.x, y: sh.y + 4, vx: (Math.random() - 0.5) * 10, vy: 20, life: 0, max: 0.5, r: 0.9, hue: 40 });
+        if (sh.y <= sh.ty) {
+          const n = 70 + ((Math.random() * 40) | 0);
+          const power = 90 + Math.random() * 90;
+          const ring = Math.random() < 0.35;
+          for (let k = 0; k < n; k++) {
+            const a = (k / n) * 6.283 + Math.random() * 0.05;
+            const sp = ring ? power : power * (0.25 + Math.random() * 0.75);
+            sparks.push({ x: sh.x, y: sh.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: 1.3 + Math.random() * 1.1, r: 1 + Math.random() * 1.6, hue: sh.hue + (Math.random() - 0.5) * 24 });
+          }
+          shells.splice(i, 1);
+        }
+      }
+      ctx.globalCompositeOperation = "source-over";
+
       // Sparks (additive)
       ctx.globalCompositeOperation = "lighter";
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i];
         p.life += dt;
         if (p.life > p.max) { sparks.splice(i, 1); continue; }
-        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 12 * dt; p.vx *= 0.985;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 34 * dt; p.vx *= 0.975; p.vy *= 0.985;
         const a = 1 - p.life / p.max;
         ctx.globalAlpha = a;
         ctx.fillStyle = `hsl(${p.hue} 100% ${60 + a * 25}%)`;
@@ -201,20 +238,57 @@ function Countdown() {
 }
 
 const WORDS: { t: string; em?: boolean }[][] = [
-  [{ t: "Run" }, { t: "smarter." }],
-  [{ t: "Grow" }, { t: "bolder." }],
-  [{ t: "Celebrate" }, { t: "happier.", em: true }],
+  [{ t: "This" }, { t: "Christmas," }],
+  [{ t: "your" }, { t: "business" }],
+  [{ t: "never" }, { t: "sleeps.", em: true }],
 ];
+
+/** Voice demo card that leans toward the cursor in 3D. */
+function DemoStage() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+        const y = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+        el.style.setProperty("--trx", (-y * 10).toFixed(2) + "deg");
+        el.style.setProperty("--try", (x * 14).toFixed(2) + "deg");
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => { window.removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div className="xm-stage" ref={ref}>
+      <div className="xm-stage-card">
+        <span className="xm-chip xm-chip-a"><i className="xm-live-dot" /> Answers calls 24/7, even on Christmas Day</span>
+        <span className="xm-chip xm-chip-b">AI Voice Agents <del>$1,000</del> <b>$799</b></span>
+        <div className="xm-stage-frame">
+          <div className="xm-stage-lights" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ "--i": i } as React.CSSProperties} />)}
+          </div>
+          <div id="demo" className="xm-stage-demo"><VoiceDemo /></div>
+        </div>
+        <p className="xm-stage-note">Press play to hear a sample call: an AI receptionist booking an appointment.</p>
+      </div>
+    </div>
+  );
+}
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const sleigh = useRef<HTMLImageElement>(null);
+  const sleigh = useRef<HTMLDivElement>(null);
   useHeroEngine(root, canvas, sleigh);
 
   const playDemo = () => {
     document.getElementById("demo")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(() => window.dispatchEvent(new Event("cloudi:play-demo")), 650);
+    window.setTimeout(() => window.dispatchEvent(new Event("cloudi:play-demo")), 450);
   };
 
   let w = 0;
@@ -227,17 +301,22 @@ export default function Hero() {
         </picture>
         <div className="xm-aurora"><i /><i /><i /></div>
         <div className="xm-moonglow" />
-        <img ref={sleigh} className="xm-sleigh" src="/xmas/sleigh.webp" alt="" width={1086} height={362} decoding="async" />
+        <SantaSleigh ref={sleigh} className="xm-sleigh" />
         <canvas ref={canvas} className="xm-canvas" />
         <div className="xm-shade" />
+        <WebGLGate Scene={Baubles3D} props={{}} minWidth={900} />
       </div>
 
       <div className="section xm-hero-inner">
         <div className="xm-copy">
           <a href="#christmas-offers" className="xm-live">
-            <span className="xm-live-dot" /> <span>Christmas<span className="xm-hide-sm"> &amp; New Year</span> offers are live</span>
+            <span className="xm-live-dot" /> <span>Festive offers live<span className="xm-hide-sm"> · something special loading</span></span>
             <span className="xm-live-save">up to 65% off</span>
           </a>
+
+          <p className="xm-greeting" aria-hidden="true">
+            <span>Merry Christmas</span> <i>&amp;</i> <span>Happy New Year</span>
+          </p>
 
           <h1 className="xm-title">
             {WORDS.map((line, i) => (
@@ -251,25 +330,27 @@ export default function Hero() {
                 ))}
               </span>
             ))}
-            <span className="sr-only"> — Cloudisoft AI voice agents, websites, automation and cloud for your business this Christmas.</span>
+            <span className="sr-only"> — AI voice agents, websites and automation from Cloudisoft, at festive prices.</span>
           </h1>
 
           <p className="xm-lede">
-            Let Cloudisoft handle the technology, from AI receptionists to websites and automation, so this season you can focus on
-            what matters most: <b>your team, your family and your plans for 2027.</b>
+            While you celebrate, your AI receptionist answers every call and your new website keeps selling.
+            <b> Festive prices on AI voice agents, websites and online stores until 5 January.</b>
           </p>
 
           <div className="xm-actions">
-            <a href="#christmas-offers" className="xm-btn xm-btn-gold">
+            <a href="#christmas-offers" className="xm-btn xm-btn-gold" data-magnetic>
               <span>Unwrap festive offers</span> <ArrowRight />
             </a>
-            <button type="button" onClick={playDemo} className="xm-btn xm-btn-ghost">
+            <button type="button" onClick={playDemo} className="xm-btn xm-btn-ghost" data-magnetic>
               <span className="xm-play" aria-hidden="true" /> Hear the AI agent
             </button>
           </div>
 
           <Countdown />
         </div>
+
+        <DemoStage />
       </div>
 
       <div className="xm-ticker" aria-label="Christmas prices">
@@ -285,14 +366,13 @@ export default function Hero() {
               <span className="xm-tick">
                 <b>Free domain + 2 business emails</b> for 1 year with every website <i className="xm-star" aria-hidden="true" />
               </span>
+              <span className="xm-tick">
+                <b>Something special</b> is loading this Christmas <i className="xm-star" aria-hidden="true" />
+              </span>
             </div>
           ))}
         </div>
       </div>
-
-      <a href="#christmas-offers" className="xm-scroll" aria-label="Scroll to the offers">
-        <span />
-      </a>
     </section>
   );
 }

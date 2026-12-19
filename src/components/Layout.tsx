@@ -4,6 +4,8 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppFloat from "./WhatsAppFloat";
 import Ambient from "./Ambient";
+import MotionFx from "./MotionFx";
+import OffersPopup from "./OffersPopup";
 import useScrollFx from "../hooks/useScrollFx";
 import { PAGES } from "../lib/site";
 
@@ -39,6 +41,8 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main id="main" className="relative">{children}</main>
       <Footer />
       <WhatsAppFloat />
+      <MotionFx />
+      <OffersPopup />
     </div>
   );
 }

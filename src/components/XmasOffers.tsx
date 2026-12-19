@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import VoiceDemo from "./VoiceDemo";
 import { XMAS_OFFERS, pctOff, waLink, type XmasOffer } from "../lib/xmas";
 
 /** Counts from the old price down to the festive price once the gift is unwrapped. */
@@ -120,25 +119,6 @@ export default function XmasOffers() {
         </div>
       </section>
 
-      <section className="xm-demo" aria-labelledby="xm-demo-title">
-        <div className="section xm-demo-grid">
-          <div className="xm-demo-copy reveal">
-            <h2 id="xm-demo-title">
-              Closed for the holidays? <em>Your AI agent isn’t.</em>
-            </h2>
-            <p>
-              Press play to hear a sample call: an AI receptionist booking, rescheduling and confirming appointments. It keeps
-              answering while your team is with their families.
-            </p>
-            <a className="xm-btn xm-btn-gold" href={waLink(voice.msg)} target="_blank" rel="noopener noreferrer">
-              <span>Get yours for $799</span> <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-          <div id="demo" className="xm-demo-card reveal">
-            <VoiceDemo />
-          </div>
-        </div>
-      </section>
     </>
   );
 }

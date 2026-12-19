@@ -1,6 +1,9 @@
 import Layout from "../components/Layout";
 import Hero from "../components/Hero";
 import XmasOffers from "../components/XmasOffers";
+import SomethingSpecial from "../components/SomethingSpecial";
+import IntroCurtain from "../components/IntroCurtain";
+import XmasVideo from "../components/XmasVideo";
 import Marquee from "../components/Marquee";
 import ServicesGrid from "../components/ServicesGrid";
 import Products from "../components/Products";
@@ -16,8 +19,11 @@ import ContactSection from "../components/ContactSection";
 export default function Home() {
   return (
     <Layout>
+      <IntroCurtain />
       <Hero />
       <XmasOffers />
+      <SomethingSpecial />
+      <XmasVideo />
 
       <Marquee />
       <ServicesGrid />
