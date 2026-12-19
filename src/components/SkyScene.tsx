@@ -414,6 +414,13 @@ export default function SkyScene() {
   const cv = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    // The live sky boots once the page has loaded and gone idle; until then the
+    // matching still (rendered from this same shader) covers it, so the first
+    // paint never waits on shader compilation or the terrain bake.
+    let dispose: (() => void) | void, cancelled = false, timer = 0, idle = 0;
+    type IdleWin = Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const w = window as IdleWin;
+    const boot = (): (() => void) | void => {
     const el = host.current, canvas = cv.current;
     if (!el || !canvas) return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -582,6 +589,15 @@ export default function SkyScene() {
       removeEventListener("pointermove", onMove);
       removeEventListener("scroll", onScroll);
       gl.getExtension("WEBGL_lose_context")?.loseContext();
+    };
+    };
+    const run = () => { if (!cancelled) dispose = boot(); };
+    const whenLoaded = () => { timer = window.setTimeout(() => { idle = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 1200 }) : window.setTimeout(run, 100); }, 150); };
+    if (document.readyState === "complete") whenLoaded(); else addEventListener("load", whenLoaded, { once: true });
+    return () => {
+      cancelled = true; removeEventListener("load", whenLoaded); clearTimeout(timer);
+      if (idle) (w.cancelIdleCallback ? w.cancelIdleCallback(idle) : clearTimeout(idle));
+      dispose?.();
     };
   }, []);
 

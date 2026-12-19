@@ -37,7 +37,7 @@ export default function XmasVideo() {
           <video
             ref={vid}
             className="xm-film-video"
-            poster="/media/xmas-offer-poster.webp"
+            poster={near ? "/media/xmas-offer-poster.webp" : undefined}
             muted
             loop
             playsInline

@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 
 /* Same approach as VYOMIRA's HeroVisual: WebGL only for capable browsers,
    loaded lazily (three.js never blocks first paint), and any GL error is
@@ -39,20 +39,43 @@ export default function WebGLGate<P extends object>({
   props,
   fallback = null,
   minWidth = 0,
+  defer = "idle",
 }: {
   Scene: ComponentType<P & { onFail: () => void; allowSoftware: boolean }>;
   props: P;
   fallback?: ReactNode;
   minWidth?: number;
+  /** "idle": after the page has loaded and gone quiet; "visible": once the
+   *  spot is within ~900px of the viewport. Either way three.js never competes
+   *  with the first paint. */
+  defer?: "idle" | "visible";
 }) {
   const [ok, setOk] = useState(false);
-  useEffect(() => setOk(canUseWebGL(minWidth)), [minWidth]);
+  const spot = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!canUseWebGL(minWidth)) return;
+    let cancelled = false, io: IntersectionObserver | null = null, idle = 0, timer = 0;
+    const go = () => { if (!cancelled) setOk(true); };
+    if (defer === "visible" && spot.current && "IntersectionObserver" in window) {
+      io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io?.disconnect(); go(); } }, { rootMargin: "900px 0px" });
+      io.observe(spot.current);
+    } else {
+      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      const whenIdle = () => { timer = window.setTimeout(() => { idle = ric ? ric(go, { timeout: 1500 }) : window.setTimeout(go, 200); }, 300); };
+      if (document.readyState === "complete") whenIdle(); else window.addEventListener("load", whenIdle, { once: true });
+    }
+    return () => {
+      cancelled = true; io?.disconnect(); window.clearTimeout(timer);
+      const cic = (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+      if (idle) (cic ? cic(idle) : window.clearTimeout(idle));
+    };
+  }, [minWidth, defer]);
   const fail = () => {
     setOk(false);
     cached = false;
     try { sessionStorage.setItem("xm_webgl_failed", "1"); } catch { /* ignore */ }
   };
-  if (!ok) return <>{fallback}</>;
+  if (!ok) return <>{fallback}{defer === "visible" && <span ref={spot} aria-hidden="true" style={{ position: "absolute", inset: 0, pointerEvents: "none" }} />}</>;
   return (
     <Boundary fallback={fallback} onError={fail}>
       <Suspense fallback={fallback}>
