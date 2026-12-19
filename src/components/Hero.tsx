@@ -5,14 +5,14 @@ import VoiceDemo from "./VoiceDemo";
 import WebGLGate from "./three/WebGLGate";
 import { XMAS_END, XMAS_OFFERS, useNow } from "../lib/xmas";
 
-const Baubles3D = lazy(() => import("./three/Baubles3D"));
+const HeroScene3D = lazy(() => import("./three/HeroScene3D"));
 
 /* ------------------------------------------------------------------
    Christmas hero
    One rAF loop drives everything that moves: three depth layers of snow
    that lean with the cursor, twinkling sparkles, Santa's sleigh crossing
    the sky with a golden spark trail, cursor parallax on the scene and a
-   scroll "dive" into the wonderland arch. Paused off-screen / hidden tab.
+   scroll "dive" into the wonderland village. Paused off-screen / hidden tab.
 ------------------------------------------------------------------- */
 
 type Flake = { x: number; y: number; r: number; z: number; vy: number; ph: number };
@@ -176,7 +176,7 @@ function useHeroEngine(
     const start = () => { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
     const stop = () => { running = false; cancelAnimationFrame(raf); };
 
-    // Scroll dive: the scene zooms toward the arch while copy lifts away.
+    // Scroll dive: the scene zooms toward the village while copy lifts away.
     let sraf = 0;
     const onScroll = () => {
       if (sraf) return;
@@ -284,6 +284,7 @@ export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const sleigh = useRef<HTMLDivElement>(null);
+  const zone = useRef<HTMLDivElement>(null);
   useHeroEngine(root, canvas, sleigh);
 
   const playDemo = () => {
@@ -304,7 +305,7 @@ export default function Hero() {
         <SantaSleigh ref={sleigh} className="xm-sleigh" />
         <canvas ref={canvas} className="xm-canvas" />
         <div className="xm-shade" />
-        <WebGLGate Scene={Baubles3D} props={{}} minWidth={900} />
+        <WebGLGate Scene={HeroScene3D} props={{ zone }} minWidth={1101} />
       </div>
 
       <div className="section xm-hero-inner">
@@ -351,6 +352,7 @@ export default function Hero() {
         </div>
 
         <DemoStage />
+        <div ref={zone} className="xm-tree-zone" aria-hidden="true" />
       </div>
 
       <div className="xm-ticker" aria-label="Christmas prices">
