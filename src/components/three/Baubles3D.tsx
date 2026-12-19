@@ -14,6 +14,12 @@ const SPECS: Spec[] = [
   { x: -1.05, len: 0.1, r: 0.44, z: -1.2, color: "#c8102e", metal: 0.55, stripe: "#ffd76a" },
   { x: -0.98, len: 0.02, r: 0.28, z: 0.4, color: "#ffc93c", metal: 0.95 },
   { x: 0.05, len: 0.03, r: 0.22, z: -2.4, color: "#2bb38a", metal: 0.6 },
+  // small ones in the open sky above the tree, and one by the left edge
+  { x: 0.58, len: 0.16, r: 0.13, z: -0.6, color: "#ffc93c", metal: 0.8 },
+  { x: 0.7, len: 0.07, r: 0.11, z: 0.2, color: "#c8102e", metal: 0.7 },
+  { x: 0.82, len: 0.24, r: 0.15, z: -0.8, color: "#e5e7eb", metal: 0.9, stripe: "#c8102e" },
+  { x: 0.93, len: 0.11, r: 0.12, z: 0.1, color: "#2b6cb0", metal: 0.85 },
+  { x: -0.93, len: 0.26, r: 0.12, z: 0.3, color: "#ffc93c", metal: 0.8 },
 ];
 
 function stripeTexture(base: string, stripe: string) {

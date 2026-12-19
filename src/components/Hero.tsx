@@ -66,14 +66,14 @@ function useHeroEngine(
       lastPx = e.clientX;
     };
 
-    // Sleigh path: a gentle arc across the upper sky, then a pause.
+    // Sleigh path: a gentle arc through the middle of the sky, then a pause.
     const CYCLE = 17000, FLY = 9500;
     const sleighAt = (t: number) => {
       const k = (t % CYCLE) / FLY;
       if (k > 1) return null;
       const e = k; // linear feels like real flight; bob adds life
       const x = -0.35 * W + e * (W * 1.7);
-      const y = H * (0.2 - 0.12 * Math.sin(e * Math.PI)) + Math.sin(t / 380) * 6;
+      const y = H * (0.47 - 0.09 * Math.sin(e * Math.PI)) + Math.sin(t / 380) * 6; // mid-sky arc
       const ang = -Math.cos(e * Math.PI) * 6 - 4;
       return { x, y, ang };
     };
@@ -107,7 +107,7 @@ function useHeroEngine(
       // Sleigh + trail
       const s = reduce ? null : sleighAt(t + 2500);
       if (s) {
-        const sw = Math.max(300, Math.min(640, W * 0.42));
+        const sw = Math.max(280, Math.min(540, W * 0.36));
         sl.style.width = sw + "px";
         sl.style.opacity = "1";
         sl.style.transform = `translate3d(${s.x - sw * 0.5}px, ${s.y - sw * 0.17}px, 0) rotate(${s.ang}deg)`;
