@@ -11,12 +11,9 @@ import * as THREE from "three";
 type Spec = { x: number; len: number; r: number; z: number; color: string; metal: number; stripe?: string };
 
 const SPECS: Spec[] = [
-  { x: -1.0, len: 0.2, r: 0.44, z: -1.2, color: "#c8102e", metal: 0.55, stripe: "#ffd76a" },
-  { x: -0.93, len: 0.05, r: 0.28, z: 0.4, color: "#ffc93c", metal: 0.95 },
+  { x: -1.05, len: 0.1, r: 0.44, z: -1.2, color: "#c8102e", metal: 0.55, stripe: "#ffd76a" },
+  { x: -0.98, len: 0.02, r: 0.28, z: 0.4, color: "#ffc93c", metal: 0.95 },
   { x: 0.05, len: 0.03, r: 0.22, z: -2.4, color: "#2bb38a", metal: 0.6 },
-  { x: 0.9, len: 0.36, r: 0.36, z: 0.2, color: "#7c3aed", metal: 0.55, stripe: "#ffffff" },
-  { x: 0.99, len: 0.12, r: 0.46, z: -0.8, color: "#d61f36", metal: 0.55, stripe: "#ffd76a" },
-  { x: 0.94, len: 0.62, r: 0.26, z: 0.8, color: "#ffd76a", metal: 0.95 },
 ];
 
 function stripeTexture(base: string, stripe: string) {
@@ -35,7 +32,7 @@ function stripeTexture(base: string, stripe: string) {
 function Bauble({ s, i, wind }: { s: Spec; i: number; wind: React.MutableRefObject<number> }) {
   const pivot = useRef<THREE.Group>(null);
   const ball = useRef<THREE.Group>(null);
-  const { viewport } = useThree();
+  const { viewport, size } = useThree();
   const st = useRef({ a: (i % 2 ? 1 : -1) * 0.18, v: 0 });
   const map = useMemo(() => (s.stripe ? stripeTexture(s.color, s.stripe) : null), [s]);
   useEffect(() => () => map?.dispose(), [map]);
@@ -58,7 +55,7 @@ function Bauble({ s, i, wind }: { s: Spec; i: number; wind: React.MutableRefObje
   });
 
   return (
-    <group position={[s.x * (vw / 2), topY, s.z]}>
+    <group position={[(s.x - (s.x < -0.9 ? Math.max(0, 1440 - size.width) / 2200 : 0)) * (vw / 2), topY, s.z]}>
       <group ref={pivot}>
         <mesh position={[0, -L / 2, 0]}>
           <cylinderGeometry args={[0.008, 0.008, L, 4]} />
@@ -92,7 +89,7 @@ function Bauble({ s, i, wind }: { s: Spec; i: number; wind: React.MutableRefObje
   );
 }
 
-function Rig({ wind }: { wind: React.MutableRefObject<number> }) {
+export function BaubleRig({ wind }: { wind: React.MutableRefObject<number> }) {
   const g = useRef<THREE.Group>(null);
   useFrame((state) => {
     if (!g.current) return;
@@ -155,7 +152,7 @@ export default function Baubles3D({ onFail, allowSoftware }: { onFail: () => voi
           <Lightformer form="rect" intensity={2} color="#8b5cf6" position={[6, 1, 2]} rotation-y={-Math.PI / 2} scale={[8, 2, 1]} />
           <Lightformer form="ring" intensity={4} color="#ffffff" position={[2, 3, 6]} scale={2} />
         </Environment>
-        <Rig wind={wind} />
+        <BaubleRig wind={wind} />
       </Canvas>
     </div>
   );
