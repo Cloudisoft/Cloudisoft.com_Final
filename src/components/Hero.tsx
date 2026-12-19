@@ -1,5 +1,6 @@
 import { lazy, useEffect, useRef } from "react";
 import { ArrowRight } from "./Icons";
+import SkyScene from "./SkyScene";
 import SantaSleigh from "./SantaSleigh";
 import VoiceDemo from "./VoiceDemo";
 import WebGLGate from "./three/WebGLGate";
@@ -12,7 +13,7 @@ const HeroScene3D = lazy(() => import("./three/HeroScene3D"));
    One rAF loop drives everything that moves: three depth layers of snow
    that lean with the cursor, twinkling sparkles, Santa's sleigh crossing
    the sky with a golden spark trail, cursor parallax on the scene and a
-   scroll "dive" into the wonderland village. Paused off-screen / hidden tab.
+   scroll "dive" into the village. Paused off-screen / hidden tab.
 ------------------------------------------------------------------- */
 
 type Flake = { x: number; y: number; r: number; z: number; vy: number; ph: number };
@@ -296,12 +297,7 @@ export default function Hero() {
   return (
     <section id="home" ref={root} className="xm-hero" aria-label="Cloudisoft Christmas and New Year">
       <div className="xm-scene" aria-hidden="true">
-        <picture>
-          <source media="(max-width: 700px)" srcSet="/xmas/wonderland-960.webp" />
-          <img className="xm-plate" src="/xmas/wonderland.webp" alt="" width={1672} height={941} {...({ fetchpriority: "high" } as object)} decoding="async" />
-        </picture>
-        <div className="xm-aurora"><i /><i /><i /></div>
-        <div className="xm-moonglow" />
+        <SkyScene />
         <SantaSleigh ref={sleigh} className="xm-sleigh" />
         <canvas ref={canvas} className="xm-canvas" />
         <div className="xm-shade" />
