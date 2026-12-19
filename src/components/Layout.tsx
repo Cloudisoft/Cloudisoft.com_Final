@@ -4,7 +4,6 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import WhatsAppFloat from "./WhatsAppFloat";
 import Ambient from "./Ambient";
-import ChristmasCampaign from "./ChristmasCampaign";
 import useScrollFx from "../hooks/useScrollFx";
 import { PAGES } from "../lib/site";
 
@@ -37,7 +36,6 @@ export default function Layout({ children }: { children: ReactNode }) {
       <div className="scroll-progress" aria-hidden="true" />
       <Ambient />
       <Navbar />
-      <ChristmasCampaign />
       <main id="main" className="relative">{children}</main>
       <Footer />
       <WhatsAppFloat />
