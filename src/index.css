@@ -452,9 +452,9 @@ a:hover .christmas-logo-hat .hat-flop { animation-duration: .9s; }
 .xm-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .xm-sky { position: absolute; inset: 0; overflow: hidden; animation: xm-sky-in 1.6s ease-out both; }
 @keyframes xm-sky-in { from { opacity: 0; } }
-.xm-sky-poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 70% 60%;
-  transform-origin: 62% 76%; transform: scale(calc(1.02 + var(--dive) * .3)); transition: opacity .8s .5s; }
-.xm-sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; }
+.xm-sky-poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: fill;
+  transform-origin: 62% 76%; transform: scale(calc(1 + var(--dive) * .3)); transition: opacity 1s .6s; }
+.xm-sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
 .xm-sky.is-ready .xm-sky-canvas { opacity: 1; }
 .xm-sky.is-ready .xm-sky-poster { opacity: 0; }
 .xm-sleigh { position: absolute; left: 0; top: 0; aspect-ratio: 3; opacity: 0; will-change: transform; filter: drop-shadow(0 0 14px #ffcf6a55) drop-shadow(0 10px 16px #0007); transition: opacity .6s; }
@@ -804,7 +804,8 @@ body:has(.xm-hero) header.fixed { background-image: linear-gradient(180deg, #070
 }
 
 /* 3D foreground (tree, snowman, gifts, baubles) */
-.xm-scene3d { position: absolute; inset: 0; pointer-events: none; animation: xm-fade 1.8s .5s both; }
+.xm-scene3d { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s cubic-bezier(.22,1,.36,1); }
+.xm-scene3d.is-on { opacity: 1; }
 .xm-scene3d canvas { pointer-events: none !important; }
 .xm-tree-zone { align-self: stretch; pointer-events: none; }
 @media (max-width: 1100px) { .xm-tree-zone { display: none; } }
