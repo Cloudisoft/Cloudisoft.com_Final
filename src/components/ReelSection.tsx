@@ -7,10 +7,20 @@ export default function ReelSection() {
   const ref = useRef<HTMLVideoElement>(null);
   const userPaused = useRef(false);
   const [playing, setPlaying] = useState(false);
+  // The reel (~1.3 MB) and its poster load only once the section is close.
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!v || near) return;
+    const pre = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), pre.disconnect()), { rootMargin: "700px 0px" });
+    pre.observe(v);
+    return () => pre.disconnect();
+  }, [near]);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || !near) return;
     const tryPlay = () => {
       if (!userPaused.current) v.play().catch(() => {});
     };
@@ -27,7 +37,7 @@ export default function ReelSection() {
       window.removeEventListener("touchstart", kick);
       window.removeEventListener("scroll", kick);
     };
-  }, []);
+  }, [near]);
 
   const toggle = () => {
     const v = ref.current;
@@ -83,13 +93,13 @@ export default function ReelSection() {
             <video
               ref={ref}
               className="block aspect-[9/16] w-full"
-              src="/media/cloudisoft-reel-720.mp4"
-              poster="/media/cloudisoft-reel-poster.webp"
+              src={near ? "/media/cloudisoft-reel-720.mp4" : undefined}
+              poster={near ? "/media/cloudisoft-reel-poster.webp" : undefined}
               autoPlay
               muted
               loop
               playsInline
-              preload="metadata"
+              preload={near ? "auto" : "none"}
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               aria-label="30-second video: Cloudisoft services — websites, automations, CRM, AI voice agents, and cloud & security"

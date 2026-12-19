@@ -3,15 +3,15 @@ import { useEffect, useState } from "react";
 const KEY = "cloudi-xmas-intro-v1";
 
 /** First visit of the session: a short "loading something special" wrap,
- *  then the paper tears open from the centre. Skippable, ~1.8 s, and absent
+ *  then the paper tears open from the centre. Skippable, ~1 s, and absent
  *  from the prerendered HTML so crawlers and no-JS visitors never see it. */
 export default function IntroCurtain() {
   const [phase, setPhase] = useState<"off" | "in" | "open">("off");
   useEffect(() => {
     try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
     setPhase("in");
-    const a = window.setTimeout(() => setPhase("open"), 1700);
-    const b = window.setTimeout(() => setPhase("off"), 2700);
+    const a = window.setTimeout(() => setPhase("open"), 950);
+    const b = window.setTimeout(() => setPhase("off"), 1850);
     return () => { window.clearTimeout(a); window.clearTimeout(b); };
   }, []);
   if (phase === "off") return null;

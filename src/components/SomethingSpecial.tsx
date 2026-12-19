@@ -75,7 +75,7 @@ export default function SomethingSpecial() {
           </div>
           <div className="xm-special-stage">
             <div className="xm-special-halo" aria-hidden="true" />
-            <WebGLGate Scene={Gift3D} props={{ progress }} fallback={<GiftFallback />} />
+            <WebGLGate Scene={Gift3D} props={{ progress }} fallback={<GiftFallback />} defer="visible" />
           </div>
         </div>
       </div>
