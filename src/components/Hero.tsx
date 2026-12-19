@@ -1,5 +1,6 @@
 import { lazy, useEffect, useRef } from "react";
 import { ArrowRight } from "./Icons";
+import SkyScene from "./SkyScene";
 import SantaSleigh from "./SantaSleigh";
 import VoiceDemo from "./VoiceDemo";
 import WebGLGate from "./three/WebGLGate";
@@ -12,7 +13,7 @@ const HeroScene3D = lazy(() => import("./three/HeroScene3D"));
    One rAF loop drives everything that moves: three depth layers of snow
    that lean with the cursor, twinkling sparkles, Santa's sleigh crossing
    the sky with a golden spark trail, cursor parallax on the scene and a
-   scroll "dive" into the wonderland village. Paused off-screen / hidden tab.
+   scroll "dive" into the village. Paused off-screen / hidden tab.
 ------------------------------------------------------------------- */
 
 type Flake = { x: number; y: number; r: number; z: number; vy: number; ph: number };
@@ -66,14 +67,14 @@ function useHeroEngine(
       lastPx = e.clientX;
     };
 
-    // Sleigh path: a gentle arc across the upper sky, then a pause.
+    // Sleigh path: a gentle arc through the middle of the sky, then a pause.
     const CYCLE = 17000, FLY = 9500;
     const sleighAt = (t: number) => {
       const k = (t % CYCLE) / FLY;
       if (k > 1) return null;
       const e = k; // linear feels like real flight; bob adds life
       const x = -0.35 * W + e * (W * 1.7);
-      const y = H * (0.2 - 0.12 * Math.sin(e * Math.PI)) + Math.sin(t / 380) * 6;
+      const y = H * (0.47 - 0.09 * Math.sin(e * Math.PI)) + Math.sin(t / 380) * 6; // mid-sky arc
       const ang = -Math.cos(e * Math.PI) * 6 - 4;
       return { x, y, ang };
     };
@@ -107,7 +108,7 @@ function useHeroEngine(
       // Sleigh + trail
       const s = reduce ? null : sleighAt(t + 2500);
       if (s) {
-        const sw = Math.max(300, Math.min(640, W * 0.42));
+        const sw = Math.max(280, Math.min(540, W * 0.36));
         sl.style.width = sw + "px";
         sl.style.opacity = "1";
         sl.style.transform = `translate3d(${s.x - sw * 0.5}px, ${s.y - sw * 0.17}px, 0) rotate(${s.ang}deg)`;
@@ -296,12 +297,7 @@ export default function Hero() {
   return (
     <section id="home" ref={root} className="xm-hero" aria-label="Cloudisoft Christmas and New Year">
       <div className="xm-scene" aria-hidden="true">
-        <picture>
-          <source media="(max-width: 700px)" srcSet="/xmas/wonderland-960.webp" />
-          <img className="xm-plate" src="/xmas/wonderland.webp" alt="" width={1672} height={941} {...({ fetchpriority: "high" } as object)} decoding="async" />
-        </picture>
-        <div className="xm-aurora"><i /><i /><i /></div>
-        <div className="xm-moonglow" />
+        <SkyScene />
         <SantaSleigh ref={sleigh} className="xm-sleigh" />
         <canvas ref={canvas} className="xm-canvas" />
         <div className="xm-shade" />

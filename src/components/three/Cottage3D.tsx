@@ -116,7 +116,7 @@ const beamTexture = () =>
 /* ---------- twinkling bulbs ---------- */
 const WARM: [number, number, number][] = [[1, 0.8, 0.42], [1, 0.32, 0.26], [1, 0.9, 0.62], [0.5, 1, 0.55], [1, 0.72, 0.3]];
 
-function Bulbs({ points, size = 120 }: { points: [number, number, number][]; size?: number }) {
+export function Bulbs({ points, size = 120 }: { points: [number, number, number][]; size?: number }) {
   const mat = useRef<THREE.ShaderMaterial>(null);
   const glow = useMemo(glowTexture, []);
   const geo = useMemo(() => {
