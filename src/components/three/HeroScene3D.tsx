@@ -351,6 +351,14 @@ function Scene({ box, wind }: { box: Box; wind: React.MutableRefObject<number> }
   );
 }
 
+/** Reveal the scene only once it has really drawn a few frames (shaders
+ *  compiled, environment baked), so it fades in smoothly instead of popping. */
+function FirstFrames({ onDone }: { onDone: () => void }) {
+  const n = useRef(0);
+  useFrame(() => { if (++n.current === 4) onDone(); });
+  return null;
+}
+
 export default function HeroScene3D({
   onFail,
   allowSoftware,
@@ -364,6 +372,7 @@ export default function HeroScene3D({
   const wind = useRef(0);
   const [visible, setVisible] = useState(true);
   const [box, setBox] = useState<Box | null>(null);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const el = host.current;
@@ -397,7 +406,7 @@ export default function HeroScene3D({
   }, [zone]);
 
   return (
-    <div ref={host} className="xm-scene3d">
+    <div ref={host} className={`xm-scene3d${shown ? " is-on" : ""}`}>
       <Canvas
         dpr={[1, 1.5]}
         camera={{ position: [0, 0, 12], fov: 32 }}
@@ -423,6 +432,7 @@ export default function HeroScene3D({
         <Garland wind={wind} />
         <BaubleRig wind={wind} />
         {box && <Scene box={box} wind={wind} />}
+        {box && !shown && <FirstFrames onDone={() => setShown(true)} />}
       </Canvas>
     </div>
   );

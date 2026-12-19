@@ -414,9 +414,9 @@ export default function SkyScene() {
   const cv = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    // The live sky boots once the page has loaded and gone idle; until then the
-    // matching still (rendered from this same shader) covers it, so the first
-    // paint never waits on shader compilation or the terrain bake.
+    // The live sky boots just after hydration; until then the matching still
+    // (rendered from this same shader) covers it, so first paint never waits
+    // on shader compilation or the terrain bake.
     let dispose: (() => void) | void, cancelled = false, timer = 0, idle = 0;
     type IdleWin = Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const w = window as IdleWin;
@@ -592,10 +592,11 @@ export default function SkyScene() {
     };
     };
     const run = () => { if (!cancelled) dispose = boot(); };
-    const whenLoaded = () => { timer = window.setTimeout(() => { idle = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 1200 }) : window.setTimeout(run, 100); }, 150); };
-    if (document.readyState === "complete") whenLoaded(); else addEventListener("load", whenLoaded, { once: true });
+    // Start right after hydration's first paint (not after window load), so
+    // the hand-over from the still happens while the hero is still fading in.
+    const raf1 = requestAnimationFrame(() => { timer = window.setTimeout(() => { idle = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 400 }) : window.setTimeout(run, 50); }, 60); });
     return () => {
-      cancelled = true; removeEventListener("load", whenLoaded); clearTimeout(timer);
+      cancelled = true; cancelAnimationFrame(raf1); clearTimeout(timer);
       if (idle) (w.cancelIdleCallback ? w.cancelIdleCallback(idle) : clearTimeout(idle));
       dispose?.();
     };
@@ -603,7 +604,12 @@ export default function SkyScene() {
 
   return (
     <div ref={host} className="xm-sky">
-      <img className="xm-sky-poster" src="/xmas/sky-poster.webp" alt="" width={1600} height={900} {...({ fetchpriority: "high" } as object)} decoding="async" />
+      {/* Stills rendered from this shader at the exact moment it starts, so the
+          hand-over to the live sky is seamless. Phones get their own portrait frame. */}
+      <picture>
+        <source media="(max-width: 700px)" srcSet="/xmas/sky-poster-m.webp" width={600} height={1572} />
+        <img className="xm-sky-poster" src="/xmas/sky-poster.webp" alt="" width={1600} height={924} {...({ fetchpriority: "high" } as object)} decoding="async" />
+      </picture>
       <canvas ref={cv} className="xm-sky-canvas" />
     </div>
   );
