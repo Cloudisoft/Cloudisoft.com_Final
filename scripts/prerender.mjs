@@ -14,13 +14,14 @@ const { render, structuredData, PRERENDERED, PAGES, ARTICLES, LOCATIONS, SERVICE
 
 const csp = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self'",
   "img-src 'self' data: blob:",
   "media-src 'self'",
   "frame-src 'self' https://www.google.com https://maps.google.com",
-  "connect-src 'self' https://formspree.io",
+  "connect-src 'self' blob: https://formspree.io",
   "form-action 'self' https://formspree.io",
   "base-uri 'self'",
   "object-src 'none'",

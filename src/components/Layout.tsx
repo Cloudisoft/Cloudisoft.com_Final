@@ -6,7 +6,7 @@ import WhatsAppFloat from "./WhatsAppFloat";
 import Ambient from "./Ambient";
 import MotionFx from "./MotionFx";
 import OffersPopup from "./OffersPopup";
-import CloudiWidget from "./CloudiWidget";
+import CloudiBot from "./cloudi/CloudiBot";
 import useScrollFx from "../hooks/useScrollFx";
 import { PAGES } from "../lib/site";
 
@@ -42,7 +42,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main id="main" className="relative">{children}</main>
       <Footer />
       <WhatsAppFloat />
-      <CloudiWidget />
+      <CloudiBot />
       <MotionFx />
       <OffersPopup />
     </div>
