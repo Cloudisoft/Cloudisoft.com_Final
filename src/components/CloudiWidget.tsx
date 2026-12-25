@@ -80,6 +80,11 @@ export default function CloudiWidget() {
     setOpen(true);
   }, []);
 
+  useEffect(() => {
+    window.addEventListener("cloudi:open", openRoom);
+    return () => window.removeEventListener("cloudi:open", openRoom);
+  }, [openRoom]);
+
   const closeRoom = useCallback(() => {
     setOpen(false);
     setMood("sorry");

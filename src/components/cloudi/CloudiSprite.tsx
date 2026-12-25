@@ -39,6 +39,9 @@ export type CloudiControls = {
 
 const FACES: Face[] = ["hmph", "hehe", "love", "sorry", "thanks", "morning"];
 const URLS = FACES.map((f) => `/cloudi/cut/${f}.webp`);
+/** Starts loading Cloudi's six faces now, so the bot and the gift reveal can
+ *  show Cloudi straight away when they mount (they share the cache). */
+export const warmCloudi = () => useLoader.preload(THREE.TextureLoader, URLS);
 const W = 2.05;
 const H = W / 1.324;
 
@@ -664,7 +667,7 @@ function Steam({ state }: { state: React.MutableRefObject<FxState> }) {
 }
 
 // ------------------------------------------------------------- Cloudi
-export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject<CloudiControls>; day: number }) {
+export default function CloudiSprite({ ctl, day, shadow: showShadow = true }: { ctl: React.MutableRefObject<CloudiControls>; day: number; shadow?: boolean }) {
   const texs = useLoader(THREE.TextureLoader, URLS);
   useMemo(() => texs.forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }), [texs]);
   const blob = useMemo(blobTexture, []);
@@ -922,7 +925,7 @@ export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject
 
   return (
     <group>
-      <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+      <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1} visible={showShadow}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={blob} transparent depthWrite={false} opacity={0.6} />
       </mesh>
