@@ -1,7 +1,8 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Environment, Lightformer } from "@react-three/drei";
+import { tex } from "./kit";
 import CloudiSprite, { type CloudiControls } from "./CloudiSprite";
 import RoomSet, { roomLight } from "./Rooms";
 import type { Activity, Room } from "./schedule";
@@ -18,21 +19,47 @@ export type SceneState = {
 /** Where Cloudi floats in each room (on the bed, behind the desk, ...). */
 function anchor(room: Room, activity: Activity): [number, number, number] {
   if (room === "bedroom") return activity === "sleep" ? [0, 0.42, -0.45] : [0, 0.32, -0.25];
-  if (room === "living") return [0, 0.05, -0.3];
+  if (room === "living") return [0, 0.4, -0.45];
   if (room === "office" || room === "dining") return [0, 0.02, 0];
   if (room === "garden" && activity === "relax") return [0, 0.2, -0.4];
   return [0, 0, 0];
 }
 
+/** Studio lighting like the hero scene: warm key, amber and violet rims. */
 function Env() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    const pm = new THREE.PMREMGenerator(gl);
-    const tex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = tex;
-    return () => { tex.dispose(); pm.dispose(); scene.environment = null; };
-  }, [gl, scene]);
-  return null;
+  return (
+    <Environment resolution={128}>
+      <Lightformer form="rect" intensity={2.4} color="#fff1d6" position={[0, 5, 6]} scale={[10, 3, 1]} />
+      <Lightformer form="rect" intensity={2} color="#ffb347" position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
+      <Lightformer form="rect" intensity={1.6} color="#8b5cf6" position={[6, 1, 2]} rotation-y={-Math.PI / 2} scale={[8, 2, 1]} />
+      <Lightformer form="ring" intensity={2.6} color="#ffffff" position={[2, 3, 6]} scale={2} />
+    </Environment>
+  );
+}
+
+/** Soft bokeh behind the floating diorama, like the character art. */
+function Bokeh() {
+  const g = useRef<THREE.Group>(null);
+  const dots = useMemo(() => Array.from({ length: 18 }, (_, i) => ({
+    x: Math.sin(i * 2.4) * 5.5, y: Math.cos(i * 1.7) * 3 + 0.5, s: 0.5 + ((i * 37) % 7) * 0.12,
+    c: ["#ffb347", "#ffd59a", "#c4a6ff", "#ff8fab"][i % 4], k: i,
+  })), []);
+  useFrame((st) => {
+    g.current?.children.forEach((c, i) => {
+      const d = dots[i];
+      c.position.y = d.y + Math.sin(st.clock.elapsedTime * 0.25 + d.k) * 0.25;
+      ((c as THREE.Sprite).material as THREE.SpriteMaterial).opacity = 0.18 + 0.12 * Math.sin(st.clock.elapsedTime * 0.6 + d.k * 2);
+    });
+  });
+  return (
+    <group ref={g} position={[0, 0, -6]}>
+      {dots.map((d, i) => (
+        <sprite key={i} position={[d.x, d.y, 0]} scale={[d.s, d.s, 1]}>
+          <spriteMaterial map={tex.glow()} color={d.c} transparent opacity={0.25} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        </sprite>
+      ))}
+    </group>
+  );
 }
 
 function CameraRig({ open }: { open: boolean }) {
@@ -41,8 +68,8 @@ function CameraRig({ open }: { open: boolean }) {
   useFrame((_, dt) => {
     const wide = size.width / size.height;
     // collapsed: a cosy close-up on Cloudi; open: the whole room
-    const pos = open ? new THREE.Vector3(0.9, 1.15, 7.6 / Math.min(1.25, Math.max(0.75, wide))) : new THREE.Vector3(0.45, 0.45, 6.3);
-    const look = open ? new THREE.Vector3(0, 0.25, 0) : new THREE.Vector3(0, 0.12, 0);
+    const pos = open ? new THREE.Vector3(0.7, 2.1, 8.6 / Math.min(1.25, Math.max(0.75, wide))) : new THREE.Vector3(0.35, 0.55, 6.1);
+    const look = open ? new THREE.Vector3(0, -0.15, 0) : new THREE.Vector3(0, 0.12, 0);
     camera.position.lerp(pos, 1 - Math.exp(-dt * 3));
     target.lerp(look, 1 - Math.exp(-dt * 3));
     camera.lookAt(target);
@@ -126,7 +153,14 @@ function World({ s, ctl }: { s: SceneState; ctl: React.MutableRefObject<CloudiCo
   const L = roomLight(s.room, s.day);
   const holder = useRef<THREE.Group>(null);
   const [ax, ay, az] = anchor(s.room, s.activity);
-  useFrame((_, dt) => {
+  const float = useRef<THREE.Group>(null);
+  useFrame((st, dt) => {
+    // the whole diorama floats gently, like the hero's tree island
+    if (float.current) {
+      const t = st.clock.elapsedTime;
+      float.current.position.y = Math.sin(t * 0.6) * 0.04;
+      float.current.rotation.y = 0.32 + Math.sin(t * 0.25) * 0.04;
+    }
     const h = holder.current;
     if (!h) return;
     // interaction lifts Cloudi off the bed/sofa a little, towards the visitor
@@ -145,19 +179,22 @@ function World({ s, ctl }: { s: SceneState; ctl: React.MutableRefObject<CloudiCo
         color={L.keyColor}
         castShadow
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-4}
-        shadow-camera-right={4}
-        shadow-camera-top={4}
-        shadow-camera-bottom={-3}
+        shadow-camera-left={-4.5}
+        shadow-camera-right={4.5}
+        shadow-camera-top={4.5}
+        shadow-camera-bottom={-4.5}
         shadow-bias={-0.0008}
         shadow-normalBias={0.03}
       />
-      <pointLight position={[-1.2, 0.6, 2.2]} intensity={2.5} color="#ffd6a5" distance={6} />
-      <RoomSet room={s.room} day={s.day} festive={s.festive} activity={s.activity} />
-      <group ref={holder} position={[ax, ay, az]}>
-        <CloudiSprite ctl={ctl} day={s.day} />
-        <ZzzLive ctl={ctl} />
-        <Sparkles ctl={ctl} />
+      <pointLight position={[-1.2, 0.6, 2.2]} intensity={1.8} color="#ffd6a5" distance={6} />
+      <Bokeh />
+      <group ref={float} rotation={[0, 0.32, 0]}>
+        <RoomSet room={s.room} day={s.day} festive={s.festive} activity={s.activity} />
+        <group ref={holder} position={[ax, ay, az]}>
+          <CloudiSprite ctl={ctl} day={s.day} />
+          <ZzzLive ctl={ctl} />
+          <Sparkles ctl={ctl} />
+        </group>
       </group>
     </>
   );
@@ -207,9 +244,9 @@ export default function CloudiScene({ s, ctl, onFail }: { s: SceneState; ctl: Re
       }}
     >
       <Clocked running={s.running && !s.open} />
-      <Env />
       <CameraRig open={s.open} />
       <Suspense fallback={null}>
+        <Env />
         <World s={s} ctl={ctl} />
       </Suspense>
     </Canvas>

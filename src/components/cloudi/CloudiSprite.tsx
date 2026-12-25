@@ -1,4 +1,5 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { tex } from "./kit";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Activity } from "./schedule";
@@ -106,6 +107,62 @@ function SantaHat() {
   );
 }
 
+/** Warm glow behind Cloudi, like the art's halo; brighter for GOOD MORNING. */
+function Aura({ state }: { state: React.MutableRefObject<{ emote: Face }> }) {
+  const m = useRef<THREE.SpriteMaterial>(null);
+  const sp = useRef<THREE.Sprite>(null);
+  useFrame((st) => {
+    const t = st.clock.elapsedTime;
+    const morning = state.current.emote === "morning";
+    if (m.current) m.current.opacity = THREE.MathUtils.lerp(m.current.opacity, (morning ? 0.55 : 0.28) + Math.sin(t * 2) * 0.05, 0.08);
+    if (sp.current) { const k = (morning ? 3.6 : 3.0) + Math.sin(t * 1.5) * 0.1; sp.current.scale.set(k, k * 0.8, 1); }
+  });
+  return (
+    <sprite ref={sp} position={[0, 0, -0.15]} scale={[3, 2.4, 1]}>
+      <spriteMaterial ref={m} map={tex.glow()} color="#ffb347" transparent opacity={0.28} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+    </sprite>
+  );
+}
+
+/** 3D hearts that float up around Cloudi while it shows LOVE YOU. */
+function Hearts({ state }: { state: React.MutableRefObject<{ emote: Face }> }) {
+  const g = useRef<THREE.Group>(null);
+  const geo = useMemo(() => {
+    const sh = new THREE.Shape();
+    sh.moveTo(0, -0.12);
+    sh.bezierCurveTo(-0.2, 0.02, -0.12, 0.16, 0, 0.07);
+    sh.bezierCurveTo(0.12, 0.16, 0.2, 0.02, 0, -0.12);
+    const e = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3 });
+    e.center();
+    return e;
+  }, []);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const amt = useRef(0);
+  useFrame((st, dt) => {
+    amt.current = THREE.MathUtils.damp(amt.current, state.current.emote === "love" ? 1 : 0, 4, dt);
+    const grp = g.current;
+    if (!grp) return;
+    grp.visible = amt.current > 0.02;
+    if (!grp.visible) return;
+    grp.children.forEach((c, i) => {
+      const t = (st.clock.elapsedTime * 0.45 + i / 5) % 1;
+      const side = i % 2 ? 1 : -1;
+      c.position.set(side * (0.95 + (i % 3) * 0.12) + Math.sin(t * 6 + i) * 0.08, -0.2 + t * 1.3, 0.1 + (i % 2) * 0.1);
+      c.rotation.set(0, Math.sin(t * 4 + i) * 0.6, side * 0.25);
+      c.scale.setScalar((0.6 + (i % 3) * 0.2) * Math.sin(t * Math.PI) * amt.current);
+    });
+  });
+  return (
+    <group ref={g}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <mesh key={i} geometry={geo}>
+          <meshPhysicalMaterial color="#ff3b5c" roughness={0.25} clearcoat={1} emissive="#ff1f4b" emissiveIntensity={0.35} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject<CloudiControls>; day: number }) {
   const texs = useLoader(THREE.TextureLoader, URLS);
   useMemo(() => texs.forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }), [texs]);
@@ -126,6 +183,7 @@ export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject
     gesture: null as Gesture, gT: 0,
     idle: null as null | "look" | "hop" | "face", idleT: 0, idleFace: "love" as Face, nextIdle: 5,
     spin: 0,
+    emote: "hehe" as Face,
   });
 
   const tint = useMemo(() => new THREE.Color(), []);
@@ -197,6 +255,17 @@ export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject
     s.y = THREE.MathUtils.damp(s.y, y, 3, dt);
     s.tilt = THREE.MathUtils.damp(s.tilt, tilt + actTilt, 4, dt);
 
+    // per-expression motion, like the animated stickers
+    let emY = 0, emTilt = 0, emNod = 0, emPulse = 0;
+    const shown = s.face;
+    if (shown === "hehe") { emY = Math.abs(Math.sin(t * 13)) * 0.035; emTilt = Math.sin(t * 6.5) * 0.045; squash += Math.abs(Math.sin(t * 13)) * 0.015; }
+    if (shown === "love") { const b = (t * 1.25) % 1; emPulse = (Math.exp(-Math.pow((b - 0.1) * 22, 2)) + 0.7 * Math.exp(-Math.pow((b - 0.28) * 22, 2))) * 0.05; emTilt = Math.sin(t * 1.4) * 0.05; }
+    if (shown === "sorry") { emTilt = Math.sin(t * 1.3) * 0.08; emY = -0.03 + Math.sin(t * 2.6) * 0.01; squash -= 0.015; }
+    if (shown === "hmph") { emPulse = 0.025 + Math.sin(t * 1.6) * 0.012; emTilt = Math.sin(t * 22) * 0.012 * (Math.sin(t * 0.9) > 0.85 ? 1 : 0); }
+    if (shown === "thanks") { emNod = Math.max(0, Math.sin(t * 1.8)) * 0.16; emY = -Math.max(0, Math.sin(t * 1.8)) * 0.025; }
+    if (shown === "morning") { emTilt = Math.sin(t * 5.5) * 0.05; emY = Math.abs(Math.sin(t * 2.75)) * 0.03; }
+    st.current.emote = shown;
+
     // expression cross-fade
     if (face !== s.face) {
       if (back.current && front.current && front.current.map) { back.current.map = front.current.map; back.current.opacity = 1; }
@@ -216,16 +285,17 @@ export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject
     front.current?.color.copy(tint);
     back.current?.color.copy(tint);
 
-    if (rig.current) rig.current.position.set(s.x, s.y + actY + hop, 0);
+    if (rig.current) rig.current.position.set(s.x, s.y + actY + hop + emY, 0);
     if (turn.current) {
       // billboard towards the camera, then turn by the pose yaw
       turn.current.quaternion.copy(state.camera.quaternion);
       turn.current.rotateY(s.yaw + spinY);
-      turn.current.rotateZ(s.tilt + wave);
+      turn.current.rotateZ(s.tilt + wave + emTilt);
+      turn.current.rotateX(-emNod);
     }
     if (body.current) {
       const breath = Math.sin(t * 2.2) * 0.012;
-      body.current.scale.set(1 + squash + breath, 1 - squash - breath + stretch, 1);
+      body.current.scale.set(1 + squash + breath + emPulse, 1 - squash - breath + stretch + emPulse, 1);
     }
     if (shadow.current) {
       const h = s.y + actY + hop;
@@ -244,6 +314,8 @@ export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject
         <meshBasicMaterial map={blob} transparent depthWrite={false} opacity={0.6} />
       </mesh>
       <group ref={rig}>
+        <Aura state={st} />
+        <Hearts state={st} />
         <group ref={turn}>
           <group ref={body}>
             <mesh renderOrder={2}>
