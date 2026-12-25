@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const SITE = "https://www.cloudisoft.com";
 
-const { render, structuredData, PRERENDERED, PAGES, ARTICLES, LOCATIONS, SERVICES, SERVICE_DETAILS, FAQS, PRICING, CONTACT, PRODUCTS, PRICING_FAQS } = await import(
+const { render, structuredData, PRERENDERED, PAGES, ARTICLES, LOCATIONS, SERVICES, SERVICE_DETAILS, FAQS, PRICING, CONTACT, PRODUCTS, PRICING_FAQS, XMAS_OFFERS, XMAS_START, XMAS_END } = await import(
   pathToFileURL(path.join(root, "dist-ssr", "entry-server.mjs")).href
 );
 
@@ -34,6 +34,19 @@ const fontPreloads = [/bricolage-grotesque-latin-opsz-normal.*\.woff2$/, /geist-
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
   .join("\n    ");
 if (!fontPreloads.includes("bricolage")) console.warn("warning: display font preload not found");
+
+// What Cloudi knows: read by the server's chat endpoint (server/cloudi-api.mjs).
+fs.writeFileSync(
+  path.join(dist, "cloudi-facts.json"),
+  JSON.stringify({
+    contact: { email: CONTACT.email, whatsapp: CONTACT.whatsapp.display, phone: CONTACT.phone.display },
+    services: SERVICES.map((s) => ({ name: s.name, short: s.short, desc: s.desc, deliverables: s.deliverables, from: s.from, url: `/services/${SERVICE_DETAILS[s.id].slug}` })),
+    pricing: PRICING,
+    pricingFaqs: PRICING_FAQS,
+    faqs: FAQS,
+    campaign: { name: "Christmas & New Year", start: XMAS_START, end: XMAS_END, offers: XMAS_OFFERS.map(({ id, name, was, now, blurb, perks, msg }) => ({ id, name, was, now, blurb, perks, msg })) },
+  }),
+);
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");

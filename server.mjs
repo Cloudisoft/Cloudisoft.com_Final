@@ -7,8 +7,11 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { createCloudiApi } from "./server/cloudi-api.mjs";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "dist");
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(HERE, "dist");
+const cloudiApi = createCloudiApi({ root: HERE, dist: ROOT });
 const PORT = Number(process.env.PORT) || 8080;
 const CANONICAL_HOST = process.env.CANONICAL_HOST || "cloudisoft.com";
 // Hosts that should 301 to the canonical host (comma separated).
@@ -33,8 +36,10 @@ const TYPES = {
   ".mp3": "audio/mpeg",
   ".mp4": "video/mp4",
   ".woff2": "font/woff2",
+  ".glb": "model/gltf-binary",
+  ".wasm": "application/wasm",
 };
-const COMPRESSIBLE = new Set([".html", ".js", ".mjs", ".css", ".json", ".webmanifest", ".xml", ".txt", ".svg"]);
+const COMPRESSIBLE = new Set([".glb", ".wasm", ".html", ".js", ".mjs", ".css", ".json", ".webmanifest", ".xml", ".txt", ".svg"]);
 
 const CSP = [
   "default-src 'self'",
@@ -134,7 +139,12 @@ function send(req, res, status, found, urlPath) {
   fs.createReadStream(found.file).pipe(res);
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
+  if (req.url?.startsWith("/api/cloudi")) {
+    const u = new URL(req.url, "http://local");
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+    if (await cloudiApi(req, res, u)) return;
+  }
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" });
     return res.end();
@@ -163,6 +173,13 @@ const server = http.createServer((req, res) => {
     const target = url.pathname.replace(/(\/index)?\.html$/, "") || "/";
     res.writeHead(301, { Location: target + url.search });
     return res.end();
+  }
+
+  // The team's Cloudi controls: the app renders them; never indexed.
+  if (url.pathname === "/admin/cloudi") {
+    const page = resolveFile("/index.html");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    if (page) return send(req, res, 200, page, url.pathname);
   }
 
   let found;

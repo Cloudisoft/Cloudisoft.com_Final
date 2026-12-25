@@ -9,6 +9,7 @@ export { PAGES };
 export { ARTICLES } from "./content/articles";
 export { LOCATIONS } from "./content/locations";
 export { SERVICES, SERVICE_DETAILS, FAQS, PRICING, CONTACT, PRODUCTS, PRICING_FAQS } from "./lib/site";
+export { XMAS_OFFERS, XMAS_START, XMAS_END } from "./lib/xmas";
 
 export function render(url = "/") {
   return renderToString(
