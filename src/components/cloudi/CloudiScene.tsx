@@ -3,7 +3,9 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Environment, Lightformer } from "@react-three/drei";
 import { tex } from "./kit";
-import CloudiSprite, { type CloudiControls } from "./CloudiSprite";
+import CloudiSprite, { type CloudiControls, warmCloudi } from "./CloudiSprite";
+
+export { warmCloudi };
 import RoomSet, { roomLight } from "./Rooms";
 import type { Activity, Room } from "./schedule";
 

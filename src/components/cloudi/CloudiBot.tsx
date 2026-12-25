@@ -26,10 +26,22 @@ const QA_MOOD = typeof location === "undefined" ? null : (new URLSearchParams(lo
 export default function CloudiBot() {
   const [mode, setMode] = useState<"none" | "3d" | "2d">("none");
   useEffect(() => {
-    // after the page has settled, so Cloudi never competes with first paint
-    const go = () => setMode(canUseWebGL() ? "3d" : "2d");
-    const id = window.setTimeout(go, 1200);
-    return () => window.clearTimeout(id);
+    // Fetch Cloudi's code and faces at once, in parallel with the rest of the
+    // page, then mount as soon as the browser is idle (at most ~0.5 s after
+    // load), so Cloudi appears together with the page, not seconds later.
+    const gl = canUseWebGL();
+    if (gl) import("./CloudiScene").then((m) => m.warmCloudi()).catch(() => {});
+    let idle = 0, t = 0;
+    const go = () => setMode(gl ? "3d" : "2d");
+    const ric = (window as any).requestIdleCallback as undefined | ((cb: () => void, o?: { timeout: number }) => number);
+    const schedule = () => { if (ric) idle = ric(go, { timeout: 500 }); else t = window.setTimeout(go, 120); };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => {
+      window.removeEventListener("load", schedule);
+      if (idle) (window as any).cancelIdleCallback?.(idle);
+      window.clearTimeout(t);
+    };
   }, []);
   if (mode === "2d") return <CloudiWidget />;
   if (mode === "none") return null;
@@ -243,6 +255,15 @@ function Bot({ onFail }: { onFail: () => void }) {
     later(() => gesture("listen"), 1800);
     later(() => input.current?.focus(), 400);
   };
+  // other parts of the site (the gift reveal) can open the chat
+  const openRef = useRef(openChat);
+  openRef.current = openChat;
+  useEffect(() => {
+    const on = () => { if (!ctl.current.interacting) openRef.current(); };
+    window.addEventListener("cloudi:open", on);
+    return () => window.removeEventListener("cloudi:open", on);
+  }, []);
+
   // ---- Stage 6: goodbye wave, then back to the routine
   const closeChat = useCallback(() => {
     clear();

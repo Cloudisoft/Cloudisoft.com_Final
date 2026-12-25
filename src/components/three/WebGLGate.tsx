@@ -57,7 +57,7 @@ export default function WebGLGate<P extends object>({
     let cancelled = false, io: IntersectionObserver | null = null, idle = 0, timer = 0;
     const go = () => { if (!cancelled) setOk(true); };
     if (defer === "visible" && spot.current && "IntersectionObserver" in window) {
-      io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io?.disconnect(); go(); } }, { rootMargin: "900px 0px" });
+      io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io?.disconnect(); go(); } }, { rootMargin: "1600px 0px" });
       io.observe(spot.current);
     } else {
       const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;

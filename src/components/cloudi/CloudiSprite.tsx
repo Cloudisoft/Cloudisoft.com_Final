@@ -39,6 +39,9 @@ export type CloudiControls = {
 
 const FACES: Face[] = ["hmph", "hehe", "love", "sorry", "thanks", "morning"];
 const URLS = FACES.map((f) => `/cloudi/cut/${f}.webp`);
+/** Starts loading Cloudi's six faces now, so the bot and the gift reveal can
+ *  show Cloudi straight away when they mount (they share the cache). */
+export const warmCloudi = () => useLoader.preload(THREE.TextureLoader, URLS);
 const W = 2.05;
 const H = W / 1.324;
 
@@ -272,8 +275,8 @@ function Hearts({ state }: { state: React.MutableRefObject<{ emote: Face }> }) {
 }
 
 // ------------------------------------------------------------------ props
-type Prop = "mug" | "spoon" | "dumbbell" | "book" | "phone" | "controller" | "tablet" | "newspaper" | "guitar" | "mic" | "watch" | "popcorn";
-const PROPS: Prop[] = ["mug", "spoon", "dumbbell", "book", "phone", "controller", "tablet", "newspaper", "guitar", "mic", "watch", "popcorn"];
+type Prop = "plate" | "fork" | "bottle" | "juice" | "mug" | "spoon" | "dumbbell" | "book" | "phone" | "controller" | "tablet" | "newspaper" | "guitar" | "mic" | "watch" | "popcorn";
+const PROPS: Prop[] = ["plate", "fork", "bottle", "juice", "mug", "spoon", "dumbbell", "book", "phone", "controller", "tablet", "newspaper", "guitar", "mic", "watch", "popcorn"];
 
 let paperTex: THREE.CanvasTexture | null = null;
 function newspaperTexture() {
@@ -312,7 +315,23 @@ function sketchTexture() {
   return sketchTex;
 }
 
+/** One forkful every BITE seconds: scoop (0-.35), lift (.35-.55), bite
+ *  (.55-.72), back down (.72-1). Shared by the fork and Cloudi's chewing. */
+const BITE = 2.6;
+const MOUTH_AT = new THREE.Vector3((229 - 192) * (W / 384), (145 - 196) * (W / 384), 0.16);
+const PLATE_AT = new THREE.Vector3(0.02, -0.86, 0.42);
+const JUICE_AT = new THREE.Vector3(0.56, -0.8, 0.44);
+function biteAt(t: number) {
+  const u = (t / BITE) % 1;
+  const n = Math.floor(t / BITE);
+  const up = u < 0.35 ? 0 : u < 0.55 ? THREE.MathUtils.smoothstep(u, 0.35, 0.55) : u < 0.72 ? 1 : 1 - THREE.MathUtils.smoothstep(u, 0.72, 1);
+  const sip = n % 4 === 3; // every fourth time: a sip of juice instead of a bite
+  return { u, n, up, sip, biting: !sip && u >= 0.5 && u < 0.72, chewing: !sip && (u >= 0.72 || u < 0.2), sipping: sip && u >= 0.45 && u < 0.78, food: u < 0.62 };
+}
+
 function Props({ which }: { which: React.MutableRefObject<Prop[]> }) {
+  const morsel = useRef<THREE.Mesh>(null);
+  const level = useRef<THREE.Group>(null);
   const refs = useRef<Partial<Record<Prop, THREE.Group | null>>>({});
   const screen = useRef<THREE.MeshBasicMaterial>(null);
   const pen = useRef<THREE.Mesh>(null);
@@ -323,6 +342,34 @@ function Props({ which }: { which: React.MutableRefObject<Prop[]> }) {
       if (!g) continue;
       g.visible = which.current.includes(k);
       if (!g.visible) continue;
+      if (k === "plate") { g.position.y = PLATE_AT.y + Math.sin(t * 1.6) * 0.02; g.rotation.z = Math.sin(t * 1.1) * 0.03; }
+      if (k === "bottle") { g.position.y = -0.74 + Math.sin(t * 1.3 + 1) * 0.025; g.rotation.z = Math.sin(t * 0.9) * 0.05; }
+      if (k === "juice") {
+        const b = biteAt(t);
+        const up = b.sip ? b.up : 0;
+        // the glass glides up so the straw meets Cloudi's mouth
+        g.position.set(
+          THREE.MathUtils.lerp(JUICE_AT.x, MOUTH_AT.x + 0.13, up),
+          THREE.MathUtils.lerp(JUICE_AT.y + Math.sin(t * 1.5) * 0.02, MOUTH_AT.y - 0.33, up),
+          THREE.MathUtils.lerp(JUICE_AT.z, MOUTH_AT.z + 0.05, up),
+        );
+        g.rotation.z = THREE.MathUtils.lerp(0, 0.18, up);
+        if (level.current) level.current.scale.y = 0.95 - ((b.n % 16) / 16) * 0.5; // the juice goes down sip by sip
+      }
+      if (k === "fork") {
+        const b = biteAt(t);
+        const scoop = b.u < 0.35 && !b.sip ? Math.sin((b.u / 0.35) * Math.PI * 2) * 0.05 : 0;
+        if (b.sip) b.up = 0; // the fork rests on the plate while Cloudi sips
+        // the tine tip goes from the plate to just in front of the mouth
+        g.position.set(
+          THREE.MathUtils.lerp(PLATE_AT.x + 0.1 + scoop, MOUTH_AT.x + 0.07, b.up),
+          THREE.MathUtils.lerp(PLATE_AT.y + 0.16, MOUTH_AT.y - 0.09, b.up) + Math.sin(b.up * Math.PI) * 0.06,
+          THREE.MathUtils.lerp(PLATE_AT.z + 0.06, MOUTH_AT.z + 0.06, b.up),
+        );
+        // tines point down into the food, then turn up towards the mouth
+        g.rotation.set(0, 0, THREE.MathUtils.lerp(-0.35, -2.5, b.up));
+        if (morsel.current) morsel.current.visible = b.food && !(b.u < 0.12);
+      }
       if (k === "mug") g.rotation.z = Math.max(0, Math.sin(t * 0.9)) * 0.5;
       if (k === "spoon") g.position.y = -0.38 + Math.abs(Math.sin(t * 2)) * 0.22;
       if (k === "dumbbell") g.position.y = -0.5 + Math.abs(Math.sin(t * 2.2)) * 0.55;
@@ -341,6 +388,51 @@ function Props({ which }: { which: React.MutableRefObject<Prop[]> }) {
   const k = W / 384;
   return (
     <group>
+      <group ref={set("plate")} position={PLATE_AT.toArray()} rotation={[0.95, 0, 0]} scale={0.8}>
+        {/* a floating plate of food: rice, greens, a tomato and a drumstick */}
+        <mesh castShadow><cylinderGeometry args={[0.34, 0.26, 0.04, 32]} />{mat("#f8fafc", 0.25)}</mesh>
+        <mesh position={[0, 0.022, 0]}><cylinderGeometry args={[0.25, 0.25, 0.005, 32]} />{mat("#e2e8f0", 0.3)}</mesh>
+        <mesh position={[0, 0.03, 0]} rotation={[0, 0, 0]}><torusGeometry args={[0.3, 0.012, 8, 40]} /><meshStandardMaterial color="#fbbf24" metalness={0.7} roughness={0.3} /></mesh>
+        <mesh position={[-0.08, 0.06, 0.02]} scale={[1, 0.55, 0.9]}><sphereGeometry args={[0.12, 16, 12]} />{mat("#fffdf5", 0.9)}</mesh>
+        {[[0.1, 0.07, -0.06], [0.15, 0.07, 0.03], [0.07, 0.08, 0.06]].map(([x, y, z], i) => (
+          <mesh key={i} position={[x, y, z]}><sphereGeometry args={[0.045, 10, 8]} />{mat("#22a447", 0.8)}</mesh>
+        ))}
+        <mesh position={[0.02, 0.07, -0.13]}><sphereGeometry args={[0.05, 12, 10]} />{mat("#ef4444", 0.35)}</mesh>
+        <mesh position={[-0.12, 0.06, 0.14]} rotation={[0, 0.6, Math.PI / 2]} scale={[1, 1, 0.8]}><capsuleGeometry args={[0.04, 0.1, 6, 10]} />{mat("#b45309", 0.6)}</mesh>
+      </group>
+      <group ref={set("bottle")} position={[-0.5, -0.74, 0.46]} rotation={[0, 0, 0]}>
+        {/* a water bottle: clear body, water inside, label and a blue sports cap */}
+        <mesh><cylinderGeometry args={[0.075, 0.075, 0.34, 20]} /><meshStandardMaterial color="#e0f2fe" transparent opacity={0.4} roughness={0.1} depthWrite={false} /></mesh>
+        <mesh position={[0, -0.03, 0]}><cylinderGeometry args={[0.066, 0.066, 0.26, 20]} /><meshStandardMaterial color="#38bdf8" transparent opacity={0.55} roughness={0.1} /></mesh>
+        <mesh position={[0, 0.01, 0]}><cylinderGeometry args={[0.077, 0.077, 0.09, 20, 1, true]} /><meshStandardMaterial color="#ffffff" roughness={0.6} /></mesh>
+        <mesh position={[0, 0.01, 0.078]}><circleGeometry args={[0.025, 14]} /><meshBasicMaterial color="#0ea5e9" /></mesh>
+        <mesh position={[0, 0.19, 0]}><cylinderGeometry args={[0.05, 0.065, 0.04, 18]} /><meshStandardMaterial color="#0284c7" roughness={0.4} /></mesh>
+        <mesh position={[0, 0.235, 0]}><cylinderGeometry args={[0.022, 0.03, 0.05, 12]} /><meshStandardMaterial color="#0369a1" roughness={0.4} /></mesh>
+      </group>
+      <group ref={set("juice")} position={JUICE_AT.toArray()}>
+        {/* a glass of orange juice with a striped straw and an orange slice */}
+        <mesh><cylinderGeometry args={[0.085, 0.07, 0.22, 22, 1, true]} /><meshStandardMaterial color="#ffffff" transparent opacity={0.35} roughness={0.05} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+        <mesh position={[0, -0.108, 0]}><cylinderGeometry args={[0.07, 0.07, 0.01, 22]} /><meshStandardMaterial color="#ffffff" transparent opacity={0.5} /></mesh>
+        <group ref={level} position={[0, -0.1, 0]}>
+          <mesh position={[0, 0.095, 0]}><cylinderGeometry args={[0.079, 0.068, 0.19, 22]} /><meshStandardMaterial color="#fb923c" roughness={0.3} emissive="#f97316" emissiveIntensity={0.15} /></mesh>
+        </group>
+        <mesh position={[-0.03, 0.12, 0]} rotation={[0, 0, 0.25]}><cylinderGeometry args={[0.011, 0.011, 0.36, 8]} /><meshStandardMaterial map={tex.wallpaper("#f472b6", "stripe")} roughness={0.5} /></mesh>
+        <group position={[0.07, 0.1, 0.02]} rotation={[0, 0.3, 0]}>
+          <mesh><circleGeometry args={[0.055, 18, 0, Math.PI]} /><meshStandardMaterial color="#fdba74" side={THREE.DoubleSide} /></mesh>
+          <mesh position={[0, 0, 0.001]}><ringGeometry args={[0.046, 0.055, 18, 1, 0, Math.PI]} /><meshStandardMaterial color="#f97316" side={THREE.DoubleSide} /></mesh>
+        </group>
+      </group>
+      <group ref={set("fork")}>
+        <group scale={1.5}>
+          <mesh position={[0, 0.17, 0]}><boxGeometry args={[0.026, 0.26, 0.014]} /><meshStandardMaterial color="#f1f5f9" roughness={0.25} metalness={0.35} /></mesh>
+          <mesh position={[0, 0.3, 0]} scale={[1, 1.6, 0.6]}><sphereGeometry args={[0.022, 10, 8]} /><meshStandardMaterial color="#f472b6" roughness={0.4} /></mesh>
+          <mesh position={[0, 0.025, 0]}><boxGeometry args={[0.072, 0.032, 0.014]} /><meshStandardMaterial color="#f1f5f9" roughness={0.25} metalness={0.35} /></mesh>
+          {[-0.027, -0.009, 0.009, 0.027].map((x) => (
+            <mesh key={x} position={[x, -0.03, 0]}><boxGeometry args={[0.009, 0.08, 0.012]} /><meshStandardMaterial color="#f1f5f9" roughness={0.25} metalness={0.35} /></mesh>
+          ))}
+          <mesh ref={morsel} position={[0, -0.06, 0.018]} scale={[1, 0.75, 0.8]}><sphereGeometry args={[0.04, 12, 10]} /><meshStandardMaterial color="#f59e0b" roughness={0.6} /></mesh>
+        </group>
+      </group>
       <group ref={set("mug")} position={[0.72, -0.42, 0.12]}>
         <mesh castShadow><cylinderGeometry args={[0.13, 0.11, 0.26, 20]} />{mat("#ffffff", 0.3)}</mesh>
         <mesh position={[0.14, 0, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.07, 0.022, 8, 16]} />{mat("#ffffff", 0.3)}</mesh>
@@ -423,14 +515,14 @@ const POSES: Record<Activity, Pose> = {
   ready: P([["morning", 2.5], ["hehe", 1.2], ["hmph", 1]], "ready", { props: ["watch"], bob: 0.04 }),
   type: P([["hmph", 4], ["morning", 2.2], ["hehe", 1]], "type", { yaw: 0.5, dx: 0.15, bob: 0.015, speed: 5 }),
   call: P([["morning", 2.5], ["hehe", 1.2], ["morning", 1.5]], "call", { yaw: -0.2, tilt: -0.05, props: ["mic"], speed: 2.4 }),
-  lunch: P([["morning", 2.2], ["hehe", 1.4], ["love", 1]], "eat", { dy: -0.05, props: ["phone", "spoon"], speed: 2 }),
+  lunch: P([["morning", 2.6], ["hehe", 1.6]], "eat", { dy: 0.02, props: ["phone", "plate", "fork", "bottle", "juice"], speed: 1.4 }),
   sketch: P([["hmph", 3], ["morning", 2], ["love", 1.2]], "sketch", { yaw: 0.3, props: ["tablet"], bob: 0.02 }),
   music: P([["love", 2.4], ["hehe", 2]], "nod", { yaw: -0.2, props: ["mug"], notes: true }),
   bench: P([["morning", 3], ["love", 1.8], ["thanks", 1.4]], "sway", { bob: 0.02, speed: 0.9 }),
   game: P([["hmph", 2.2], ["hehe", 1.2], ["sorry", 0.9]], "game", { yaw: -0.45, props: ["controller"], bob: 0.02 }),
-  dinner: P([["morning", 2.5], ["hehe", 1.5]], "eat", { yaw: -0.5, dy: -0.05, props: ["spoon"], speed: 2 }),
+  dinner: P([["morning", 2.6], ["hehe", 1.6]], "eat", { yaw: -0.35, dy: 0.02, props: ["plate", "fork", "juice", "bottle"], speed: 1.4 }),
   read: P([["morning", 4], ["love", 1]], "read", { yaw: 0.25, tilt: 0.06, props: ["book"], bob: 0.02, speed: 0.8, lids: 0.2 }),
-  brunch: P([["morning", 3], ["hehe", 1.5]], "read", { yaw: 0.2, props: ["newspaper"], bob: 0.02 }),
+  brunch: P([["morning", 3], ["hehe", 1.5]], "eat", { yaw: 0.15, dy: 0.02, props: ["plate", "fork", "juice"], speed: 1.2 }),
   guitar: P([["love", 2], ["hehe", 2]], "strum", { props: ["guitar"], notes: true }),
   nap: P([["thanks", 1]], "sleep", { yaw: 0.3, dy: -0.12, tilt: -0.35, bob: 0.02, speed: 0.6 }),
   movie: P([["morning", 2.5], ["sorry", 1], ["hehe", 1.5]], "watch", { yaw: -0.5, dy: -0.05, props: ["popcorn"] }),
@@ -575,7 +667,7 @@ function Steam({ state }: { state: React.MutableRefObject<FxState> }) {
 }
 
 // ------------------------------------------------------------- Cloudi
-export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject<CloudiControls>; day: number }) {
+export default function CloudiSprite({ ctl, day, shadow: showShadow = true }: { ctl: React.MutableRefObject<CloudiControls>; day: number; shadow?: boolean }) {
   const texs = useLoader(THREE.TextureLoader, URLS);
   useMemo(() => texs.forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; }), [texs]);
   const blob = useMemo(blobTexture, []);
@@ -699,7 +791,18 @@ export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject
       if (motion === "nod") nod = Math.max(0, Math.sin(t * Math.PI * 2 * (base.speed < 1 ? 0.7 : 1.1))) * 0.1;
       if (motion === "call") { talk = Math.sin(t * 0.9) > -0.2 ? Math.abs(Math.sin(t * 10)) * 0.8 : 0; actTilt = Math.sin(t * 1.7) * 0.05; }
       if (motion === "game") { actTilt = Math.sin(t * 3.1) * 0.1; squash += Math.abs(Math.sin(t * 7)) * 0.012; }
-      if (motion === "eat") talk = Math.abs(Math.sin(t * 4)) * 0.4;
+      if (motion === "eat") {
+        const b = biteAt(t);
+        if (b.sipping) { talk = 0.25; face = "love"; blush = Math.max(blush, 0.5); } // slurp through the straw
+        else if (b.sip) { talk = 0; face = "morning"; }
+        else if (b.biting) { talk = 0.95; face = "morning"; } // mouth wide open for the bite
+        else if (b.chewing) {
+          talk = Math.abs(Math.sin(t * 9)) * 0.35; // munch munch
+          nod = Math.abs(Math.sin(t * 9)) * 0.03;
+          if (b.n % 3 === 2) { face = "love"; blush = Math.max(blush, 0.6); } // yum!
+          else if (b.n % 3 === 1) face = "hehe";
+        } else { talk = 0; face = "morning"; } // eyes on the plate while scooping
+      }
       if (motion === "strum") { squash += Math.abs(Math.sin(t * 8)) * 0.02; actTilt = Math.sin(t * 2) * 0.06; }
       if (motion === "read" || motion === "sketch") nod = 0.12 + Math.sin(t * 0.5) * 0.03;
       if (motion === "ready") nod = Math.max(0, Math.sin(t * 0.8)) * 0.12;
@@ -822,7 +925,7 @@ export default function CloudiSprite({ ctl, day }: { ctl: React.MutableRefObject
 
   return (
     <group>
-      <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+      <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1} visible={showShadow}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={blob} transparent depthWrite={false} opacity={0.6} />
       </mesh>
