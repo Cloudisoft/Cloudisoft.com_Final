@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import type { CloudiControls, Gesture } from "./CloudiModel";
+import type { CloudiControls, Gesture } from "./CloudiSprite";
 import { GREETING, QUICK, reply, type ChatMsg } from "./chat";
 import { daylight, nowForCloudi, ROOM_NAMES, slotAt, type Slot } from "./schedule";
 import { XMAS_END, XMAS_START } from "../../lib/xmas";
@@ -22,10 +22,7 @@ export default function CloudiBot() {
   const [mode, setMode] = useState<"none" | "3d" | "2d">("none");
   useEffect(() => {
     // after the page has settled, so Cloudi never competes with first paint
-    // The 3D bot stays opt-in (?cloudi3d=1) until the production Cloudi model
-    // is ready; everyone else sees the original 2D Cloudi art.
-    const want3d = new URLSearchParams(window.location.search).get("cloudi3d") === "1";
-    const go = () => setMode(want3d && canUseWebGL() ? "3d" : "2d");
+    const go = () => setMode(canUseWebGL() ? "3d" : "2d");
     const id = window.setTimeout(go, 1200);
     return () => window.clearTimeout(id);
   }, []);

@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import CloudiModel, { type CloudiControls } from "./CloudiModel";
+import CloudiSprite, { type CloudiControls } from "./CloudiSprite";
 import RoomSet, { roomLight } from "./Rooms";
 import type { Activity, Room } from "./schedule";
 
@@ -41,8 +41,8 @@ function CameraRig({ open }: { open: boolean }) {
   useFrame((_, dt) => {
     const wide = size.width / size.height;
     // collapsed: a cosy close-up on Cloudi; open: the whole room
-    const pos = open ? new THREE.Vector3(0.9, 1.15, 7.6 / Math.min(1.25, Math.max(0.75, wide))) : new THREE.Vector3(0.55, 0.55, 5.1);
-    const look = open ? new THREE.Vector3(0, 0.25, 0) : new THREE.Vector3(0, 0.1, 0);
+    const pos = open ? new THREE.Vector3(0.9, 1.15, 7.6 / Math.min(1.25, Math.max(0.75, wide))) : new THREE.Vector3(0.45, 0.45, 6.3);
+    const look = open ? new THREE.Vector3(0, 0.25, 0) : new THREE.Vector3(0, 0.12, 0);
     camera.position.lerp(pos, 1 - Math.exp(-dt * 3));
     target.lerp(look, 1 - Math.exp(-dt * 3));
     camera.lookAt(target);
@@ -155,7 +155,7 @@ function World({ s, ctl }: { s: SceneState; ctl: React.MutableRefObject<CloudiCo
       <pointLight position={[-1.2, 0.6, 2.2]} intensity={2.5} color="#ffd6a5" distance={6} />
       <RoomSet room={s.room} day={s.day} festive={s.festive} activity={s.activity} />
       <group ref={holder} position={[ax, ay, az]}>
-        <CloudiModel ctl={ctl} />
+        <CloudiSprite ctl={ctl} day={s.day} />
         <ZzzLive ctl={ctl} />
         <Sparkles ctl={ctl} />
       </group>

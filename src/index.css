@@ -865,8 +865,8 @@ body:has(.xm-hero) header.fixed { background-image: linear-gradient(180deg, #070
 }
 
 /* ---------------- Cloudi 3D helper bot ---------------- */
-.cb { position: fixed; right: 12px; bottom: 84px; z-index: 46; }
-@media (min-width: 640px) { .cb { right: 22px; bottom: 100px; } }
+.cb { position: fixed; right: 16px; bottom: 88px; z-index: 46; }
+@media (min-width: 640px) { .cb { right: 24px; bottom: 104px; } }
 .cb-shell { position: relative; width: 150px; height: 150px; border-radius: 34px; overflow: hidden;
   background: radial-gradient(120% 90% at 50% 20%, #2a2f6a, #11143a 70%);
   box-shadow: 0 18px 40px -14px #000c, 0 0 0 1px #ffd76a55, 0 0 34px -8px #ff9f1c66;
