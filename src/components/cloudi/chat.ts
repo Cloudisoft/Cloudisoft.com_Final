@@ -2,11 +2,41 @@ import { CONTACT, PRICING } from "../../lib/site";
 import { XMAS_END, XMAS_OFFERS, XMAS_START, pctOff, waLink } from "../../lib/xmas";
 
 export type ChatLink = { label: string; href: string; internal?: boolean };
-export type ChatMsg = { from: "cloudi" | "me"; text: string; links?: ChatLink[] };
+export type ChatAction = "pricing" | "handoff" | "lead";
+export type ChatMsg = { from: "cloudi" | "me"; text: string; links?: ChatLink[]; actions?: ChatAction[] };
 
 export const GREETING = "Hi! I'm Cloudi. Welcome to Cloudisoft! How can I help you today?";
+export const GOODBYE = "It was lovely helping you! See you again.";
 
-export const QUICK = ["Christmas offers", "Our services", "AI voice agents", "Pricing", "Talk to a human"];
+export const QUICK = ["Pricing & offers", "Our services", "AI voice agents", "I need help", "Talk to a human"];
+
+type Offerish = { name: string; was: number; now: number };
+const SERVICE_LINES: [RegExp, string][] = [
+  [/website|web-development|landing/, "You're looking at our websites: fast, mobile-first sites that turn visitors into calls and WhatsApp chats."],
+  [/automation/, "This is business automation: we take the boring, repetitive work off your team's plate."],
+  [/crm/, "CRM setup: we build pipelines and follow-ups so no lead slips through."],
+  [/voice/, "AI voice agents answer every call 24/7, book appointments and update your CRM."],
+  [/cloud|security|soc/, "Cloud & security: we build, harden and get you ready for SOC 2."],
+];
+
+/** What Cloudi tells a new visitor after the greeting, based on the page they're on. */
+export function explainLines(pathname: string, campaign: { name: string; offers: Offerish[] } | null): string[] {
+  const lines: string[] = [];
+  const p = pathname.toLowerCase();
+  const svc = SERVICE_LINES.find(([re]) => re.test(p));
+  if (p.startsWith("/pricing")) lines.push(`Checking prices? Websites start at $${PRICING[0].from} and every project gets a fixed quote before we start.`);
+  else if (p.startsWith("/contact")) lines.push("Want to talk to us? I can connect you with the team on WhatsApp or email in one tap.");
+  else if (svc && p.startsWith("/services/")) lines.push(svc[1]);
+  else lines.push("We build websites, automations, CRMs, AI voice agents and secure cloud setups for growing businesses.");
+  if (campaign && campaign.offers.length) {
+    const off = (o: Offerish) => (o.was ? 1 - o.now / o.was : 0);
+    const best = [...campaign.offers].sort((a, b) => off(b) - off(a))[0];
+    const more = campaign.offers.length - 1;
+    lines.push(`🎁 ${campaign.name} offer: ${best.name} for $${best.now}${best.was ? ` instead of $${best.was.toLocaleString("en-US")}` : ""}${more ? `, plus ${more} more deal${more > 1 ? "s" : ""}` : ""}!`);
+  }
+  lines.push("Tap me anytime to chat, I'm right here. 😊");
+  return lines;
+}
 
 const campaign = () => {
   const t = Date.now();
@@ -23,6 +53,9 @@ export function reply(input: string, ctx: { doing: string; room: string }): Chat
     { label: "Email", href: `mailto:${CONTACT.email}` },
   ];
 
+  if (has(q, ["problem", "issue", "not working", "broken", "error", "bug", "need help", "support", "complaint"])) {
+    return { from: "cloudi", text: "Oh no, let's get that sorted! Tell me a little more, or I can pass this straight to our team so someone helps you right away.", actions: ["handoff"] };
+  }
   if (has(q, ["offer", "christmas", "xmas", "discount", "deal", "sale", "gift", "new year"])) {
     if (!campaign()) {
       return { from: "cloudi", text: "Our festive offers have ended, but I can still get you a great quote! Want to talk to the team?", links: human.slice(0, 1) };
@@ -31,12 +64,13 @@ export function reply(input: string, ctx: { doing: string; room: string }): Chat
     return {
       from: "cloudi",
       text: `🎁 Here are my Christmas & New Year gifts for you, until 5 January:\n${lines}`,
-      links: [{ label: "See the offers", href: "/#christmas-offers", internal: true }, { label: "Claim on WhatsApp", href: waLink("Hi Cloudisoft, I'd like to claim a Christmas & New Year offer.") }],
+      links: [{ label: "See the offers", href: "/#christmas-offers", internal: true }],
+      actions: ["pricing"],
     };
   }
   if (has(q, ["price", "pricing", "cost", "how much", "rate", "budget", "quote"])) {
     const lines = PRICING.map((p) => `• ${p.name}: from $${p.from.toLocaleString("en-US")}`).join("\n");
-    return { from: "cloudi", text: `Here's where our prices start:\n${lines}\nEvery project gets a fixed quote before we start.`, links: [{ label: "Full pricing", href: "/pricing", internal: true }, human[0]] };
+    return { from: "cloudi", text: `Here's where our prices start:\n${lines}\nEvery project gets a fixed quote before we start.`, links: [{ label: "Full pricing", href: "/pricing", internal: true }], actions: ["pricing"] };
   }
   if (has(q, ["voice", "receptionist", "phone agent", "calls", "ai agent", "call center", "cloudivoice"])) {
     return {
@@ -73,8 +107,8 @@ export function reply(input: string, ctx: { doing: string; room: string }): Chat
       links: [{ label: "All services", href: "/services", internal: true }],
     };
   }
-  if (has(q, ["human", "person", "talk", "contact", "whatsapp", "call me", "email", "phone", "reach", "support"])) {
-    return { from: "cloudi", text: "Of course! Our team usually replies within minutes on WhatsApp. Pick whatever's easiest for you:", links: human };
+  if (has(q, ["human", "person", "talk", "contact", "whatsapp", "call me", "email", "phone", "reach"])) {
+    return { from: "cloudi", text: "Of course! Our team usually replies within minutes. I'll pass along what we talked about:", actions: ["handoff"] };
   }
   if (has(q, ["doing", "busy", "where are you", "what are you up to"])) {
     return { from: "cloudi", text: `Right now I'm ${ctx.doing} in my ${ctx.room.toLowerCase()} 😊 But I always have time for you!` };
@@ -91,6 +125,6 @@ export function reply(input: string, ctx: { doing: string; room: string }): Chat
   return {
     from: "cloudi",
     text: "Hmm, I'm still learning that one! A human from our team can answer it right away:",
-    links: human.slice(0, 2),
+    actions: ["handoff"],
   };
 }

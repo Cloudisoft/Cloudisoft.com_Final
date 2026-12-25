@@ -16,14 +16,20 @@ export type SceneState = {
   running: boolean;
 };
 
-/** Where Cloudi floats in each room (on the bed, behind the desk, ...). */
+/** Where Cloudi sits in each room (on the bed, behind the desk, on the bench, ...). */
 function anchor(room: Room, activity: Activity): [number, number, number] {
   if (room === "bedroom") return activity === "sleep" ? [0, 0.42, -0.45] : [0, 0.32, -0.25];
-  if (room === "living") return [0, 0.4, -0.45];
+  if (room === "living") return activity === "nap" ? [0, 0.36, -0.5] : [0, 0.4, -0.45];
   if (room === "office" || room === "dining") return [0, 0.02, 0];
-  if (room === "garden" && activity === "relax") return [0, 0.2, -0.4];
+  if (room === "garden") return [0.05, 0.14, -0.5];
   return [0, 0, 0];
 }
+
+/** Light mood for each emotion the team can set: [brightness, key colour]. */
+const MOOD_LIGHT: Record<string, [number, string]> = {
+  happy: [1.15, "#fff1d0"], stressed: [0.85, "#e6e9f5"], sad: [0.7, "#a9c2ff"], angry: [1, "#ffc2b0"],
+  quiet: [0.55, "#9a9ce0"], engaged: [1.1, "#fff4e0"], mischievous: [1, "#ffe1f0"],
+};
 
 /** Studio lighting like the hero scene: warm key, amber and violet rims. */
 function Env() {
@@ -68,8 +74,8 @@ function CameraRig({ open }: { open: boolean }) {
   useFrame((_, dt) => {
     const wide = size.width / size.height;
     // collapsed: a cosy close-up on Cloudi; open: the whole room
-    const pos = open ? new THREE.Vector3(0.7, 2.1, 8.6 / Math.min(1.25, Math.max(0.75, wide))) : new THREE.Vector3(0.35, 0.55, 6.1);
-    const look = open ? new THREE.Vector3(0, -0.15, 0) : new THREE.Vector3(0, 0.12, 0);
+    const pos = open ? new THREE.Vector3(0.7, 2.1, 8.6 / Math.min(1.25, Math.max(0.75, wide))) : new THREE.Vector3(0.6, 1.75, 9.4);
+    const look = open ? new THREE.Vector3(0, -0.15, 0) : new THREE.Vector3(0, -0.12, 0);
     camera.position.lerp(pos, 1 - Math.exp(-dt * 3));
     target.lerp(look, 1 - Math.exp(-dt * 3));
     camera.lookAt(target);
@@ -154,6 +160,11 @@ function World({ s, ctl }: { s: SceneState; ctl: React.MutableRefObject<CloudiCo
   const holder = useRef<THREE.Group>(null);
   const [ax, ay, az] = anchor(s.room, s.activity);
   const float = useRef<THREE.Group>(null);
+  const amb = useRef<THREE.AmbientLight>(null);
+  const key = useRef<THREE.DirectionalLight>(null);
+  const lightK = useRef(1);
+  const keyCol = useRef(new THREE.Color(L.keyColor));
+  const tmpCol = useMemo(() => new THREE.Color(), []);
   useFrame((st, dt) => {
     // the whole diorama floats gently, like the hero's tree island
     if (float.current) {
@@ -161,22 +172,31 @@ function World({ s, ctl }: { s: SceneState; ctl: React.MutableRefObject<CloudiCo
       float.current.position.y = Math.sin(t * 0.6) * 0.04;
       float.current.rotation.y = 0.32 + Math.sin(t * 0.25) * 0.04;
     }
+    // mood lighting set by the team
+    const ml = ctl.current.mood ? MOOD_LIGHT[ctl.current.mood] : null;
+    const k = ml ? ml[0] : 1;
+    lightK.current = THREE.MathUtils.damp(lightK.current, k, 2, dt);
+    keyCol.current.lerp(tmpCol.set(ml ? ml[1] : L.keyColor), 1 - Math.exp(-dt * 2));
+    if (amb.current) amb.current.intensity = L.ambient * lightK.current;
+    if (key.current) { key.current.intensity = L.key * lightK.current; key.current.color.copy(keyCol.current); }
     const h = holder.current;
     if (!h) return;
-    // interaction lifts Cloudi off the bed/sofa a little, towards the visitor
-    const lift = s.open || ctl.current.gesture ? 1 : 0;
-    h.position.x = THREE.MathUtils.damp(h.position.x, ax, 3, dt);
-    h.position.y = THREE.MathUtils.damp(h.position.y, ay + lift * 0.1, 3, dt);
-    h.position.z = THREE.MathUtils.damp(h.position.z, az + lift * 0.35, 3, dt);
+    // when Cloudi notices the visitor it pauses, rises off the bed/sofa/desk
+    // and floats forward to face them, with the room still behind it
+    const c = ctl.current;
+    const lift = s.open ? 0.7 : c.risen || c.gesture ? 1 : 0;
+    h.position.x = THREE.MathUtils.damp(h.position.x, ax * (1 - lift * 0.6), 2.5, dt);
+    h.position.y = THREE.MathUtils.damp(h.position.y, ay + lift * 0.28, 2.5, dt);
+    h.position.z = THREE.MathUtils.damp(h.position.z, az + lift * 0.95, 2.5, dt);
   });
   return (
     <>
-      <ambientLight intensity={L.ambient} />
+      <ambientLight ref={amb} intensity={L.ambient} />
       <hemisphereLight args={["#ffffff", "#8a6a50", 0.35]} />
       <directionalLight
+        ref={key}
         position={[2.5, 4.5, 3.5]}
         intensity={L.key}
-        color={L.keyColor}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-4.5}
@@ -187,7 +207,7 @@ function World({ s, ctl }: { s: SceneState; ctl: React.MutableRefObject<CloudiCo
         shadow-normalBias={0.03}
       />
       <pointLight position={[-1.2, 0.6, 2.2]} intensity={1.8} color="#ffd6a5" distance={6} />
-      <Bokeh />
+      {s.open && <Bokeh />}
       <group ref={float} rotation={[0, 0.32, 0]}>
         <RoomSet room={s.room} day={s.day} festive={s.festive} activity={s.activity} />
         <group ref={holder} position={[ax, ay, az]}>
@@ -202,7 +222,7 @@ function World({ s, ctl }: { s: SceneState; ctl: React.MutableRefObject<CloudiCo
 
 function ZzzLive({ ctl }: { ctl: React.MutableRefObject<CloudiControls> }) {
   const on = useRef(false);
-  useFrame(() => { on.current = ctl.current.activity === "sleep" && !ctl.current.gesture; });
+  useFrame(() => { on.current = (ctl.current.activity === "sleep" || ctl.current.activity === "nap") && !ctl.current.gesture && !ctl.current.risen; });
   return <ZzzToggle on={on} />;
 }
 function ZzzToggle({ on }: { on: React.MutableRefObject<boolean> }) {

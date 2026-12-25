@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
 import About from "./pages/About";
@@ -13,6 +14,9 @@ import ContactPage from "./pages/ContactPage";
 import { ARTICLES } from "./content/articles";
 import { LOCATIONS } from "./content/locations";
 import { SERVICES, SERVICE_DETAILS } from "./lib/site";
+
+// The team's Cloudi controls (not prerendered, never indexed).
+const AdminCloudi = lazy(() => import("./pages/AdminCloudi"));
 
 export const PRERENDERED = [
   "/",
@@ -48,6 +52,7 @@ export function AppRoutes() {
       ))}
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms" element={<Terms />} />
+      <Route path="/admin/cloudi" element={<Suspense fallback={null}><AdminCloudi /></Suspense>} />
       <Route path="*" element={<Home />} />
     </Routes>
   );

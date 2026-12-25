@@ -4,54 +4,65 @@
 export type Room = "bedroom" | "office" | "coffee" | "fitness" | "dining" | "garden" | "living";
 
 export type Activity =
-  | "sleep" // curled up in bed
-  | "stretch" // just woke up
-  | "coffee" // sipping a mug
-  | "type" // working at the desk
-  | "call" // on a headset call at the desk
-  | "eat" // lunch / dinner
-  | "lift" // dumbbells
-  | "yoga" // floaty stretches on the mat
-  | "water" // watering the flowers
-  | "relax" // swinging in the garden
-  | "tv" // watching TV on the sofa
-  | "read"; // reading a book
+  | "sleep" // asleep under the blanket
+  | "stretch" // waking up, morning stretch
+  | "coffee" // sipping coffee or water by the window
+  | "workout" // light workout with dumbbells
+  | "ready" // getting ready: headphones on, checking the watch
+  | "type" // deep work at the desk
+  | "call" // client call with a headset mic
+  | "lunch" // eating while scrolling the phone
+  | "sketch" // sketching ideas on a tablet
+  | "music" // coffee break, nodding along to music
+  | "bench" // chilling on the garden bench
+  | "game" // gaming with a controller
+  | "dinner" // dinner in front of the TV
+  | "read" // reading under the lamp
+  | "brunch" // slow brunch with the newspaper
+  | "guitar" // jamming on a little guitar
+  | "nap" // power nap on the sofa
+  | "movie" // binge-watching on the TV
+  | "lofi"; // late-night lo-fi and a book
 
 export type Slot = { from: number; room: Room; activity: Activity; label: string };
 
-// `from` is minutes after midnight; a slot lasts until the next one.
+// `from` is minutes after midnight in the visitor's local time; a slot lasts
+// until the next one. Edit these tables to change Cloudi's routine.
 const h = (hh: number, mm = 0) => hh * 60 + mm;
 
 const WEEKDAY: Slot[] = [
-  { from: h(0), room: "bedroom", activity: "sleep", label: "sleeping" },
-  { from: h(6, 30), room: "bedroom", activity: "stretch", label: "waking up" },
-  { from: h(7, 30), room: "coffee", activity: "coffee", label: "having morning coffee" },
-  { from: h(9), room: "office", activity: "type", label: "working at the desk" },
-  { from: h(11), room: "office", activity: "call", label: "on a client call" },
-  { from: h(12, 30), room: "dining", activity: "eat", label: "having lunch" },
-  { from: h(13, 30), room: "office", activity: "type", label: "building something cool" },
-  { from: h(16), room: "coffee", activity: "coffee", label: "on a tea break" },
-  { from: h(16, 30), room: "office", activity: "call", label: "on a client call" },
-  { from: h(17, 30), room: "fitness", activity: "lift", label: "working out" },
-  { from: h(18, 30), room: "garden", activity: "water", label: "watering the garden" },
-  { from: h(19, 30), room: "dining", activity: "eat", label: "having dinner" },
-  { from: h(20, 30), room: "living", activity: "tv", label: "watching TV" },
-  { from: h(22), room: "bedroom", activity: "read", label: "reading before bed" },
-  { from: h(23), room: "bedroom", activity: "sleep", label: "sleeping" },
+  { from: h(0), room: "bedroom", activity: "read", label: "reading under the bedside lamp" },
+  { from: h(0, 30), room: "bedroom", activity: "sleep", label: "sleeping peacefully" },
+  { from: h(6, 30), room: "bedroom", activity: "stretch", label: "waking up with a big stretch" },
+  { from: h(7), room: "bedroom", activity: "coffee", label: "sipping coffee by the window" },
+  { from: h(7, 30), room: "fitness", activity: "workout", label: "doing a morning workout" },
+  { from: h(8, 30), room: "bedroom", activity: "ready", label: "getting ready for the office" },
+  { from: h(9, 30), room: "office", activity: "type", label: "in deep work mode" },
+  { from: h(12), room: "office", activity: "call", label: "on a client call" },
+  { from: h(13), room: "dining", activity: "lunch", label: "having lunch and scrolling reels" },
+  { from: h(14), room: "office", activity: "sketch", label: "sketching ideas on the tablet" },
+  { from: h(15, 15), room: "office", activity: "call", label: "taking afternoon calls" },
+  { from: h(16, 30), room: "coffee", activity: "music", label: "on a chai break with music" },
+  { from: h(17, 30), room: "garden", activity: "bench", label: "chilling on the garden bench" },
+  { from: h(20), room: "living", activity: "game", label: "gaming on the sofa" },
+  { from: h(21, 30), room: "living", activity: "dinner", label: "having dinner with a series" },
+  { from: h(23), room: "bedroom", activity: "read", label: "reading under the bedside lamp" },
 ];
 
 const WEEKEND: Slot[] = [
-  { from: h(0), room: "bedroom", activity: "sleep", label: "sleeping in" },
-  { from: h(8, 30), room: "bedroom", activity: "stretch", label: "waking up slowly" },
-  { from: h(9, 15), room: "coffee", activity: "coffee", label: "on a lazy coffee" },
-  { from: h(10, 30), room: "garden", activity: "water", label: "gardening" },
-  { from: h(12), room: "dining", activity: "eat", label: "having brunch" },
-  { from: h(13, 30), room: "living", activity: "read", label: "reading on the sofa" },
-  { from: h(15), room: "fitness", activity: "yoga", label: "doing yoga" },
-  { from: h(16, 30), room: "garden", activity: "relax", label: "relaxing in the garden" },
-  { from: h(18, 30), room: "dining", activity: "eat", label: "having dinner" },
-  { from: h(19, 30), room: "living", activity: "tv", label: "on a movie night" },
-  { from: h(23, 30), room: "bedroom", activity: "sleep", label: "sleeping" },
+  { from: h(0), room: "bedroom", activity: "lofi", label: "listening to lo-fi with a book" },
+  { from: h(0, 30), room: "bedroom", activity: "sleep", label: "in a deep sleep" },
+  { from: h(8), room: "bedroom", activity: "sleep", label: "sleeping in" },
+  { from: h(9), room: "bedroom", activity: "stretch", label: "waking up with a cosy stretch" },
+  { from: h(9, 30), room: "coffee", activity: "brunch", label: "on a slow weekend brunch" },
+  { from: h(11), room: "living", activity: "game", label: "on a weekend gaming session" },
+  { from: h(12, 15), room: "living", activity: "guitar", label: "jamming on the guitar" },
+  { from: h(13, 30), room: "dining", activity: "lunch", label: "having lunch and watching videos" },
+  { from: h(14, 30), room: "living", activity: "nap", label: "taking a power nap" },
+  { from: h(15, 30), room: "living", activity: "movie", label: "binge-watching movies" },
+  { from: h(17), room: "garden", activity: "bench", label: "hanging out in the garden" },
+  { from: h(20, 30), room: "living", activity: "dinner", label: "on movie night with dinner" },
+  { from: h(23), room: "bedroom", activity: "lofi", label: "listening to lo-fi with a book" },
 ];
 
 export function isWeekend(d: Date) {

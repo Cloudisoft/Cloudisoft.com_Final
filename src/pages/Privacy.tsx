@@ -12,6 +12,7 @@ export default function Privacy() {
       <ul>
         <li>Contact details you submit through our forms — name, business name, email address, phone number and your message.</li>
         <li>Messages and call details when you contact us by WhatsApp, phone, text message or email.</li>
+        <li>Messages you type to Cloudi, the assistant on our website. They are processed by our AI provider, Anthropic, to write Cloudi’s replies, and are not used to train its models. Details you enter in Cloudi’s contact form reach our team the same way as our other forms.</li>
         <li>Information you share with us during a project, such as account access, business data or content for your website.</li>
       </ul>
       <h3>Information collected automatically</h3>

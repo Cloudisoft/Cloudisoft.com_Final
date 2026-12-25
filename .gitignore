@@ -10,3 +10,4 @@ public/cloudi/*.raw.glb
 blender/**/*.blend1
 blender/**/__pycache__
 blender/cloudi/previews_vs_reference.png
+.data/

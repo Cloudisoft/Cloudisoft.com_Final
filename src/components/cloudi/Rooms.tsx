@@ -663,8 +663,28 @@ function Snowman({ p }: { p: V3 }) {
   );
 }
 
-function Garden({ day, festive, activity }: P) {
+/** Wooden garden bench Cloudi sits on in the evenings. */
+function Bench({ p, snow }: { p: V3; snow: boolean }) {
+  const wood = <Mat map={tex.wood("#9a6332")} rough={0.65} />;
+  return (
+    <group position={p}>
+      {[-0.08, 0.08].map((z) => <RBox key={z} p={[0, 0.42, z]} s={[1.85, 0.06, 0.13]} r={0.02}>{wood}</RBox>)}
+      {[0.62, 0.78, 0.94].map((y) => <RBox key={y} p={[0, y, -0.2]} s={[1.85, 0.11, 0.04]} r={0.015}>{wood}</RBox>)}
+      {[-0.85, 0.85].map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <RBox p={[0, 0.21, 0.08]} s={[0.07, 0.42, 0.07]} r={0.01}><Mat color="#2b2b30" metal={0.7} rough={0.4} /></RBox>
+          <RBox p={[0, 0.5, -0.2]} s={[0.07, 1, 0.07]} r={0.01}><Mat color="#2b2b30" metal={0.7} rough={0.4} /></RBox>
+          <RBox p={[0, 0.56, -0.05]} s={[0.07, 0.05, 0.36]} r={0.01}><Mat color="#2b2b30" metal={0.7} rough={0.4} /></RBox>
+        </group>
+      ))}
+      {snow && <RBox p={[0, 1.02, -0.2]} s={[1.8, 0.05, 0.08]} r={0.025}><Mat color="#ffffff" rough={1} /></RBox>}
+    </group>
+  );
+}
+
+function Garden({ day, festive }: P) {
   const night = 1 - day;
+  const winter = [11, 0, 1].includes(new Date().getMonth());
   return (
     <group>
       <mesh position={[0, -1.2, 0]} scale={[1, 1, 0.8]} castShadow receiveShadow>
@@ -698,7 +718,14 @@ function Garden({ day, festive, activity }: P) {
       <RBox p={[1.75, -0.88, 0.55]} s={[1.3, 0.26, 0.55]} r={0.04}><Mat map={tex.wood("#8b5a2b")} rough={0.6} /></RBox>
       <mesh position={[1.75, -0.745, 0.55]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.2, 0.45]} /><Mat color="#4a2f1b" rough={1} /></mesh>
       {["#f472b6", "#fb7185", "#c084fc", "#facc15", "#60a5fa", "#f97316"].map((c, i) => <Flower key={c} p={[1.25 + i * 0.2, -0.75, 0.45 + (i % 2) * 0.2]} c={c} s={festive ? 0.7 : 1} />)}
-      {activity === "water" && <Particles box={[1.2, 2.3, -0.75, 0.15, 0.35, 0.75]} count={40} color="#7dd3fc" size={0.045} velocity={[0, -1.2, 0]} wobble={0.02} additive={false} opacity={0.85} />}
+      <Bench p={[0.05, FLOOR, -0.62]} snow={festive} />
+      {(night > 0.3 || festive) && (
+        <>
+          <FairyLights from={[-0.95, 0.55, -0.72]} to={[1.05, 0.55, -0.72]} n={14} sag={0.16} />
+          <pointLight position={[0, 0.4, -0.2]} color="#ffd59a" intensity={0.8 + night} distance={3} decay={1.6} />
+        </>
+      )}
+      {winter && !festive && <Particles box={[-2.8, 2.8, -1, 2.4, -2, 2]} count={60} color="#ffffff" size={0.045} velocity={[0, -0.25, 0]} wobble={0.08} additive={false} opacity={0.8} />}
       <group position={[1.9, FLOOR, -1.05]}>
         <mesh position={[0, 0.7, 0]}><cylinderGeometry args={[0.03, 0.04, 1.4, 8]} /><Mat color="#1f2937" metal={0.7} rough={0.4} /></mesh>
         <RBox p={[0, 1.52, 0]} s={[0.2, 0.26, 0.2]} r={0.02}><meshStandardMaterial color="#fff3cf" emissive="#ffcf70" emissiveIntensity={0.6 + night * 1.6} roughness={0.4} /></RBox>
