@@ -29,7 +29,142 @@ function Corner({ floor, wall, side, trim = "#f4efe6", children }: { floor: THRE
       <RBox p={[LEFT + 0.02, -0.93, 0.05]} s={[0.05, 0.14, 3.7]} r={0.015}><Mat color={trim} rough={0.4} /></RBox>
       <RBox p={[0, 1.42, -1.84]} s={[5.5, 0.07, 0.2]} r={0.02}><Mat color={trim} rough={0.4} /></RBox>
       <RBox p={[-2.63, 1.42, 0]} s={[0.2, 0.07, 3.9]} r={0.02}><Mat color={trim} rough={0.4} /></RBox>
+      <LedStrips />
       {children}
+    </group>
+  );
+}
+
+
+// ------------------------------------------------------------- tech decor
+/* A techy touch for every room: RGB LED strips with a soft wall wash,
+   hexagon light panels, neon signs, a smart speaker, a gaming PC. All the
+   colours share one slowly cycling rainbow clock. */
+const LED_T = { value: 0 };
+const ledVert = "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }";
+const rainbow = "vec3 rgb(float h){ return 0.5 + 0.5*cos(6.2832*(vec3(0.0,0.33,0.67) + h)); }";
+function LedMat({ wash = false, scale = 1.6, off = 0 }: { wash?: boolean; scale?: number; off?: number }) {
+  const u = useMemo(() => ({ uTime: LED_T }), []);
+  return (
+    <shaderMaterial
+      uniforms={u}
+      vertexShader={ledVert}
+      transparent={wash}
+      depthWrite={!wash}
+      blending={wash ? THREE.AdditiveBlending : THREE.NormalBlending}
+      toneMapped={false}
+      fragmentShader={`varying vec2 vUv; uniform float uTime; ${rainbow}
+        void main(){ vec3 c = rgb(vUv.x*${scale.toFixed(2)} - uTime*0.12 + ${off.toFixed(2)});
+          ${wash ? "float a = pow(vUv.y, 2.2) * 0.6; gl_FragColor = vec4(c*a, a);" : "gl_FragColor = vec4(c*1.5 + 0.15, 1.0);"} }`}
+    />
+  );
+}
+/** An LED strip under the ceiling trim of the back and left walls. */
+function LedStrips() {
+  useFrame((st) => { LED_T.value = st.clock.elapsedTime; });
+  return (
+    <group>
+      <mesh position={[0, 1.365, BACK + 0.035]}><planeGeometry args={[5.25, 0.028]} /><LedMat /></mesh>
+      <mesh position={[0, 0.98, BACK + 0.02]}><planeGeometry args={[5.25, 0.78]} /><LedMat wash /></mesh>
+      <mesh position={[LEFT + 0.035, 1.365, 0.05]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[3.7, 0.028]} /><LedMat scale={1.1} off={0.6} /></mesh>
+      <mesh position={[LEFT + 0.02, 0.98, 0.05]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[3.7, 0.78]} /><LedMat wash scale={1.1} off={0.6} /></mesh>
+    </group>
+  );
+}
+/** Glowing hexagon wall panels, each lighting up in turn. */
+function HexPanels({ p, rot, s = 1 }: { p: V3; rot?: V3; s?: number }) {
+  const mats = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
+  const cells: [number, number][] = [[0, 0], [0.26, 0.15], [0.26, -0.15], [0.52, 0], [0.78, 0.15], [-0.26, -0.15]];
+  const c = useMemo(() => new THREE.Color(), []);
+  useFrame((st) => {
+    const t = st.clock.elapsedTime;
+    mats.current.forEach((m, i) => {
+      if (!m) return;
+      const h = (t * 0.05 + i * 0.12) % 1;
+      const lit = 0.55 + 0.45 * Math.max(0, Math.sin(t * 0.9 - i * 0.8));
+      m.color.copy(c.setHSL(h, 0.85, 0.35 + lit * 0.3));
+    });
+  });
+  return (
+    <group position={p} rotation={rot} scale={s}>
+      {cells.map(([x, y], i) => (
+        <group key={i} position={[x, y, 0]}>
+          <mesh rotation={[0, 0, Math.PI / 6]}><circleGeometry args={[0.15, 6]} /><meshStandardMaterial color="#e5e7eb" roughness={0.6} /></mesh>
+          <mesh position={[0, 0, 0.006]} rotation={[0, 0, Math.PI / 6]}><circleGeometry args={[0.13, 6]} /><meshBasicMaterial ref={(m) => { mats.current[i] = m; }} toneMapped={false} /></mesh>
+        </group>
+      ))}
+      <Glow p={[0.26, 0, 0.1]} size={1.5} color="#c084fc" opacity={0.35} />
+    </group>
+  );
+}
+function neonTexture(text: string, color: string, font = 64) {
+  const c = document.createElement("canvas");
+  const g = c.getContext("2d")!;
+  g.font = `800 ${font}px "Segoe UI", system-ui, sans-serif`;
+  const w = Math.ceil(g.measureText(text).width) + 60;
+  c.width = w; c.height = font + 50;
+  g.font = `800 ${font}px "Segoe UI", system-ui, sans-serif`;
+  g.textAlign = "center"; g.textBaseline = "middle";
+  // a coloured glow, the tube in its colour, then a bright white core
+  g.shadowColor = color; g.shadowBlur = 26; g.fillStyle = color;
+  g.fillText(text, w / 2, c.height / 2); g.fillText(text, w / 2, c.height / 2);
+  g.shadowBlur = 6; g.lineWidth = 3; g.strokeStyle = "#ffffffcc";
+  g.strokeText(text, w / 2, c.height / 2);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return { t, aspect: w / c.height };
+}
+/** A neon sign with a faint, lifelike flicker. */
+function Neon({ p, rot, text, color, h = 0.22, hang = 0 }: { p: V3; rot?: V3; text: string; color: string; h?: number; hang?: number }) {
+  const { t, aspect } = useMemo(() => neonTexture(text, color), [text, color]);
+  useEffect(() => () => t.dispose(), [t]);
+  const m = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame((st) => {
+    const k = st.clock.elapsedTime;
+    if (m.current) m.current.opacity = (k % 9) > 8.7 ? 0.45 + Math.random() * 0.4 : 0.95 + Math.sin(k * 40) * 0.03;
+  });
+  return (
+    <group position={p} rotation={rot}>
+      {/* mounted on a dark acrylic board so it reads on any wall */}
+      <RBox p={[0, 0, -0.012]} s={[h * aspect * 0.92, h * 1.25, 0.012]} r={0.02} cast={false}><Mat color="#140f2b" rough={0.25} clearcoat={1} /></RBox>
+      {hang > 0 && [-1, 1].map((sx) => (
+        <mesh key={sx} position={[sx * h * aspect * 0.36, h * 0.62 + hang / 2, -0.012]}><cylinderGeometry args={[0.004, 0.004, hang, 4]} /><Mat color="#9ca3af" metal={0.8} /></mesh>
+      ))}
+      <mesh position={[0, 0, 0.002]}><planeGeometry args={[h * aspect, h]} /><meshBasicMaterial ref={m} map={t} transparent toneMapped={false} depthWrite={false} /></mesh>
+      <Glow p={[0, 0, 0.08]} size={h * aspect * 1.4} color={color} opacity={0.3} />
+    </group>
+  );
+}
+/** A smart speaker with a breathing light ring. */
+function SmartSpeaker({ p }: { p: V3 }) {
+  const ring = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame((st) => { if (ring.current) ring.current.color.setHSL(0.55 + Math.sin(st.clock.elapsedTime * 0.4) * 0.08, 0.9, 0.45 + Math.sin(st.clock.elapsedTime * 1.6) * 0.15); });
+  return (
+    <group position={p}>
+      <mesh castShadow position={[0, 0.07, 0]}><cylinderGeometry args={[0.075, 0.08, 0.14, 24]} /><Mat map={tex.fabric("#374151")} rough={1} /></mesh>
+      <mesh position={[0, 0.142, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.05, 0.068, 28]} /><meshBasicMaterial ref={ring} toneMapped={false} /></mesh>
+    </group>
+  );
+}
+/** A gaming PC: glass side panel, three RGB fans and a glowing strip. */
+function GamingPC({ p, rot }: { p: V3; rot?: V3 }) {
+  const fans = useRef<THREE.Group>(null);
+  useFrame((st, dt) => { fans.current?.children.forEach((f) => { f.rotation.z -= dt * 6; }); });
+  return (
+    <group position={p} rotation={rot}>
+      <RBox p={[0, 0.4, 0]} s={[0.42, 0.8, 0.78]} r={0.02}><Mat color="#0f172a" metal={0.6} rough={0.3} /></RBox>
+      <mesh position={[0.213, 0.4, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.7, 0.72]} /><meshStandardMaterial color="#1e293b" transparent opacity={0.5} metalness={0.2} roughness={0.05} /></mesh>
+      <group ref={fans} position={[0.205, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        {[0.62, 0.4, 0.18].map((y) => (
+          <group key={y} position={[0.2, y, 0]}>
+            <mesh><torusGeometry args={[0.085, 0.012, 8, 28]} /><LedMat scale={3} off={y} /></mesh>
+            {[0, 1, 2, 3, 4].map((b) => <mesh key={b} rotation={[0, 0, (b * Math.PI * 2) / 5]} position={[0, 0, -0.005]}><boxGeometry args={[0.02, 0.14, 0.004]} /><meshStandardMaterial color="#334155" /></mesh>)}
+          </group>
+        ))}
+      </group>
+      <mesh position={[0.214, 0.4, -0.3]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.03, 0.68]} /><LedMat /></mesh>
+      <Glow p={[0.4, 0.4, 0]} size={1.4} color="#a78bfa" opacity={0.3} />
+      <pointLight position={[0.6, 0.45, 0]} color="#a78bfa" intensity={1.2} distance={1.8} />
     </group>
   );
 }
@@ -257,6 +392,9 @@ function Bedroom({ day, festive }: P) {
         </group>
       ))}
       <Lamp p={[2.2, -0.24, -1.38]} day={day} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR + 0.004, -0.5]}><planeGeometry args={[3.35, 2.6]} /><LedMat scale={0.8} /></mesh>
+      <Neon p={[-1.95, 0.32, BACK + 0.04]} text="dream big ✦" color="#f472b6" h={0.17} />
+      <SmartSpeaker p={[2.32, -0.24, -1.05]} />
       <RBox p={[1.85, -0.17, -1.12]} s={[0.22, 0.14, 0.1]} r={0.04}><Mat color="#ff7a8a" rough={0.4} clearcoat={0.6} /></RBox>
       <mesh position={[1.85, -0.17, -1.065]}><planeGeometry args={[0.15, 0.06]} /><meshBasicMaterial color="#9ef0c2" toneMapped={false} /></mesh>
       <Books p={[1.75, -0.24, -1.42]} n={3} rot={[0, 0.2, Math.PI / 2]} />
@@ -325,6 +463,16 @@ function Office({ day, festive }: P) {
         <pointLight position={[0, 0.45, 0.4]} color="#8ab4ff" intensity={1.6} distance={2.2} />
       </group>
       <Keyboard p={[0.05, -0.55, 0.78]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, -0.5645, 0.8]}><planeGeometry args={[1.66, 0.5]} /><LedMat scale={1.2} /></mesh>
+      <RBox p={[0.2, -0.562, 0.8]} s={[1.6, 0.006, 0.44]} r={0.003} cast={false}><Mat color="#111827" rough={0.9} /></RBox>
+      <group position={[-1.62, -0.565, 0.55]} rotation={[0, 1.05, 0]}>
+        <RBox p={[0, 0.5, 0]} s={[0.42, 0.72, 0.04]} r={0.02}><Mat color="#111827" metal={0.5} rough={0.3} /></RBox>
+        <mesh position={[0, 0.5, 0.022]}><planeGeometry args={[0.37, 0.66]} /><meshBasicMaterial map={tex.screen()} toneMapped={false} /></mesh>
+        <mesh position={[0, 0.07, 0]}><cylinderGeometry args={[0.02, 0.03, 0.15, 10]} /><Mat color="#9ca3af" metal={0.8} rough={0.3} /></mesh>
+        <RBox p={[0, 0, 0]} s={[0.24, 0.02, 0.16]} r={0.01}><Mat color="#9ca3af" metal={0.8} rough={0.3} /></RBox>
+      </group>
+      <GamingPC p={[2.05, FLOOR, 0.25]} rot={[0, -0.35, 0]} />
+      <Neon p={[-1.95, 0.92, -0.45]} text="</> code" color="#22d3ee" h={0.2} hang={0.32} />
       <RBox p={[0.72, -0.555, 0.82]} s={[0.09, 0.03, 0.14]} r={0.03}><Mat color="#f8fafc" rough={0.4} /></RBox>
       <Mug p={[1.15, -0.565, 1.15]} color="#ffb01f" steam />
       <group position={[1.42, -0.565, 0.7]}>
@@ -400,6 +548,7 @@ function Coffee({ day, festive }: P) {
           <mesh position={[0, 0.27, 0]}><cylinderGeometry args={[0.065, 0.065, 0.04, 16]} /><Mat map={tex.wood("#a86d43")} rough={0.5} /></mesh>
         </group>
       ))}
+      <Neon p={[-1.35, 0.2, BACK + 0.04]} text="coffee & code" color="#fb923c" h={0.16} />
       <group position={[-1.35, 0.72, BACK + 0.03]}>
         <RBox p={[0, 0, 0]} s={[1.1, 0.8, 0.05]} r={0.02}><Mat map={tex.wood("#8a5a35")} rough={0.6} /></RBox>
         <mesh position={[0, 0, 0.028]}><planeGeometry args={[0.98, 0.68]} /><meshStandardMaterial map={tex.label("Cloudi Café\nLatte · Mocha\nCocoa ☁", "#1f2b24", "#f7f1e1", 256, 180, "bold 26px system-ui, sans-serif")} roughness={0.95} /></mesh>
@@ -467,6 +616,7 @@ function Fitness({ day, festive }: P) {
         <mesh><planeGeometry args={[0.8, 0.55]} /><meshStandardMaterial map={tex.label("STAY\nFLUFFY!", "#ff7a59", "#ffffff", 256, 176, "bold 44px system-ui, sans-serif")} roughness={0.8} /></mesh>
       </group>
       <WallClock p={[0.25, 1.0, BACK + 0.03]} />
+      <HexPanels p={[1.75, 0.22, BACK + 0.03]} s={0.55} />
       <Plant p={[-2.15, FLOOR, 1.35]} s={1.1} seed={11} />
       {festive && (
         <>
@@ -543,6 +693,7 @@ function Dining({ day, festive }: P) {
       ))}
       <Frame p={[-0.9, 0.75, BACK + 0.03]} w={1.1} h={0.7} art="mount" />
       <Frame p={[1.6, 0.75, BACK + 0.03]} w={0.5} h={0.5} art="sun" />
+      <Neon p={[-1.98, 0.78, BACK + 0.04]} text="bon appétit ♥" color="#f472b6" h={0.15} />
       <Plant p={[-2.15, FLOOR, -1.3]} s={1.2} seed={13} />
       {festive && (
         <>
@@ -819,6 +970,14 @@ function Living({ day, festive }: P) {
           />
         </mesh>
         <Glow p={[0, 0.98, 0.25]} size={1.8} color="#8ab4ff" opacity={0.35} />
+        {[-0.78, 0.78].map((x) => (
+          <group key={x} position={[x, 0.86, 0.05]}>
+            <mesh><boxGeometry args={[0.05, 0.6, 0.05]} /><Mat color="#111827" /></mesh>
+            <mesh position={[0, 0, 0.027]}><planeGeometry args={[0.03, 0.56]} /><LedMat scale={0.6} off={x} /></mesh>
+          </group>
+        ))}
+        <RBox p={[-0.35, 0.6, 0.05]} s={[0.36, 0.07, 0.26]} r={0.02}><Mat color="#f8fafc" rough={0.3} /></RBox>
+        <mesh position={[-0.35, 0.6, 0.181]}><planeGeometry args={[0.3, 0.01]} /><meshBasicMaterial color="#38bdf8" toneMapped={false} /></mesh>
         <pointLight position={[0, 1.0, 0.6]} color="#9db8ff" intensity={1.8} distance={3} />
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR + 0.006, 0.55]} receiveShadow><planeGeometry args={[3.2, 1.9]} /><Mat map={tex.rug("#e9c46a", "#c2410c", "#fff7ed")} rough={1} /></mesh>
@@ -831,7 +990,7 @@ function Living({ day, festive }: P) {
       <RBox p={[-0.3, -0.655, 1.25]} s={[0.07, 0.025, 0.2]} r={0.012} rot={[0, 0.5, 0]}><Mat color="#1f2937" rough={0.4} /></RBox>
       <Lamp p={[2.25, FLOOR, -1.4]} day={day} s={1.6} />
       <WallClock p={[0.0, 0.95, BACK + 0.03]} />
-      <Frame p={[-1.15, 0.85, BACK + 0.03]} w={0.8} h={0.55} art="sun" />
+      <HexPanels p={[-1.45, 0.82, BACK + 0.03]} s={0.62} />
       <Plant p={[-2.15, FLOOR, 1.45]} s={1.1} seed={17} />
       {festive && (
         <>
